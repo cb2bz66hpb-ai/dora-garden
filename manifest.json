@@ -1,0 +1,30 @@
+{
+  "name": "Dora 学习花园",
+  "short_name": "Dora花园",
+  "description": "Dora 一升二暑假打卡 · 人教版二年级 · 植物大战僵尸主题",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F8F2",
+  "theme_color": "#95D178",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

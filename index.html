@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" "black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dora学习花园">
+<meta name="theme-color" content="#95D178">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Dora 学习花园 · 一升二暑假打卡</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+:root {
+  --bg:#F5F8F2; --card:#FFFFFF; --text:#1C1E2E; --sub:#8E909A;
+  --primary:#7BC05F; --primary-d:#6BA84F; --primary-l:#95D178;
+  --warn:#FF8C42; --danger:#FF6B6B; --gold:#FFC940;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --sidebar-w:96px;
+}
+html,body { height:100%; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; overflow:hidden; }
+body { display:flex; flex-direction:column; }
+
+/* ============ 顶部状态栏 ============ */
+#topbar { background:linear-gradient(180deg, #B8DD96 0%, #95D178 100%); padding-top:var(--safe-top); flex-shrink:0; }
+.topbar-title { padding:10px 16px 4px; color:#3D6A2E; font-weight:800; font-size:18px; display:flex; align-items:center; gap:8px; }
+.topbar-subtitle { padding:0 16px 8px; color:#5C8038; font-size:11px; font-weight:600; }
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:0 12px 8px; }
+.stat-card { background:#fff; border-radius:10px; padding:8px 4px; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,0.06); }
+.stat-num { font-size:20px; font-weight:800; line-height:1.1; }
+.stat-num.sun { color:#FFA940; }
+.stat-num.gold { color:#999; }
+.stat-num.done { color:var(--primary); }
+.stat-num.sign { color:#4A90E2; }
+.stat-label { font-size:10px; color:#666; margin-top:2px; display:flex; align-items:center; justify-content:center; gap:2px; }
+.progress-bar { height:6px; background:rgba(0,0,0,0.08); margin:0 12px 8px; border-radius:3px; overflow:hidden; }
+.progress-bar-fill { height:100%; background:linear-gradient(90deg, #FFD93D, #FFC940); border-radius:3px; transition:width 0.3s; }
+
+/* ============ 布局 ============ */
+#layout { flex:1; display:flex; overflow:hidden; min-height:0; }
+
+/* ============ 左侧侧边导航 ============ */
+#sidenav { width:var(--sidebar-w); background:#95D178; flex-shrink:0; overflow-y:auto; overflow-x:hidden; padding:8px 0 var(--safe-bottom); -webkit-overflow-scrolling:touch; }
+.nav-item { display:flex; flex-direction:column; align-items:center; gap:4px; padding:14px 0; color:rgba(255,255,255,0.92); font-size:11px; font-weight:600; cursor:pointer; border-radius:12px; margin:2px 8px; }
+.nav-item:active { background:rgba(255,255,255,0.15); }
+.nav-item.active { background:rgba(255,255,255,0.22); color:#fff; box-shadow:0 2px 6px rgba(0,0,0,0.1); }
+.nav-icon { font-size:24px; line-height:1; }
+
+/* ============ 主区 ============ */
+#app { flex:1; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; padding:12px; min-width:0; background:#F5F8F2; }
+.view { display:none; }
+.view.active { display:block; }
+
+/* ============ 绿色斜纹卡片 ============ */
+.garden-card { background:repeating-linear-gradient(45deg, #C8E6A0 0, #C8E6A0 10px, #A2D582 10px, #A2D582 20px); border-radius:14px; padding:16px; color:#3D6A2E; margin-bottom:12px; box-shadow:0 2px 6px rgba(0,0,0,0.05); }
+.garden-title { font-size:18px; font-weight:800; margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+.garden-meta { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; font-size:11px; }
+.garden-meta span { background:rgba(255,255,255,0.65); padding:4px 10px; border-radius:8px; font-weight:600; color:#3D6A2E; }
+.garden-tags { display:flex; flex-wrap:wrap; gap:6px; }
+.garden-tag { background:rgba(255,255,255,0.85); padding:4px 10px; border-radius:14px; font-size:11px; font-weight:600; color:#3D6A2E; }
+
+/* ============ 僵尸轨道 ============ */
+.zombie-card { background:repeating-linear-gradient(45deg, #D8EEB8 0, #D8EEB8 8px, #C2DE9C 8px, #C2DE9C 16px); border-radius:14px; padding:14px; margin-bottom:12px; color:#3D6A2E; border:1.5px dashed #7BC05F; }
+.zombie-title { font-size:15px; font-weight:700; margin-bottom:6px; display:flex; align-items:center; gap:6px; }
+.zombie-status { font-size:12px; background:rgba(255,255,255,0.7); padding:8px 10px; border-radius:8px; margin-bottom:10px; line-height:1.5; }
+.zombie-track { display:grid; grid-template-columns:repeat(10,1fr); gap:3px; margin-bottom:8px; }
+.zombie-cell { aspect-ratio:1; background:rgba(255,255,255,0.45); border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:14px; position:relative; border:1px dashed rgba(123,192,95,0.5); }
+.zombie-cell.house { background:#FFE0B2; font-size:18px; }
+.zombie-cell.flag { background:#FFC940; font-size:18px; }
+.zombie-cell.occupied { background:rgba(0,0,0,0.10); }
+.zombie-cell.zombie-pos { background:#7BC05F; }
+.zombie-cell.sun-pos { background:linear-gradient(135deg,#FFE57F,#FFC940); font-size:18px; }
+
+/* ============ 今日作业 ============ */
+.task-item { display:flex; align-items:center; gap:10px; padding:12px; background:#fff; border-radius:12px; margin-bottom:8px; box-shadow:0 1px 3px rgba(0,0,0,0.04); }
+.task-item.done { background:#F0F8E8; }
+.task-emoji-box { width:42px; height:42px; border-radius:10px; background:#F5F8F2; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+.task-info { flex:1; min-width:0; }
+.task-name { font-size:14px; font-weight:700; }
+.task-desc { font-size:11px; color:var(--sub); margin-top:2px; }
+.task-reward-amount { color:var(--warn); font-weight:800; font-size:13px; }
+.task-action { width:36px; height:36px; border-radius:50%; border:2px solid #C0C4CC; background:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; }
+.task-action.done { background:var(--primary); border-color:var(--primary); }
+.task-action-icon { color:#C0C4CC; font-size:16px; font-weight:bold; }
+.task-action.done .task-action-icon { color:#fff; }
+
+/* ============ 通用卡片 ============ */
+.card { background:var(--card); border-radius:14px; padding:14px; margin-bottom:10px; box-shadow:0 1px 3px rgba(0,0,0,0.04); }
+.card-title { font-size:14px; font-weight:700; margin-bottom:8px; color:#3D6A2E; display:flex; align-items:center; gap:6px; }
+
+/* ============ 按钮 ============ */
+.btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 18px; border:none; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-block { width:100%; }
+
+/* ============ 弹窗 ============ */
+.modal-mask { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; display:none; align-items:flex-end; justify-content:center; padding:20px; padding-bottom:calc(40px + var(--safe-bottom)); }
+.modal-mask.show { display:flex; }
+.modal { background:#fff; border-radius:18px; padding:24px 20px 16px; max-width:340px; width:100%; text-align:center; animation:up 0.3s; }
+@keyframes up { from{transform:translateY(40px); opacity:0;} to{transform:translateY(0); opacity:1;} }
+.modal-icon { font-size:48px; margin-bottom:12px; }
+.modal-title { font-size:18px; font-weight:700; margin-bottom:10px; }
+.modal-body { font-size:14px; color:var(--sub); line-height:1.6; margin-bottom:18px; }
+.modal-body strong { color:var(--text); }
+.modal-btn { min-height:44px; width:100%; border:none; border-radius:10px; font-size:15px; font-weight:600; color:#fff; }
+
+/* ============ 奖励页 ============ */
+.balance-card { background:linear-gradient(135deg, #FFE57F, #FFC940); border-radius:14px; padding:16px; margin-bottom:10px; color:#5C3A00; text-align:center; }
+.balance-label { font-size:13px; font-weight:600; }
+.balance-num { font-size:36px; font-weight:800; margin:6px 0; }
+.balance-tip { font-size:11px; opacity:0.85; }
+.plant-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:14px; }
+.plant-card { background:#fff; border-radius:12px; padding:12px; text-align:center; border:2px solid #EEF0F4; position:relative; }
+.plant-card.locked { opacity:0.55; background:#F5F6FA; }
+.plant-card.locked .plant-emoji { filter:grayscale(80%); }
+.plant-card .lock-badge { position:absolute; top:6px; right:6px; font-size:11px; background:#FF8C42; color:#fff; padding:2px 6px; border-radius:8px; font-weight:700; }
+.plant-emoji { font-size:36px; margin-bottom:4px; }
+.plant-name { font-size:13px; font-weight:700; margin-bottom:2px; word-break:keep-all; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.plant-desc { font-size:10px; color:var(--sub); margin-bottom:6px; height:14px; word-break:keep-all; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.plant-cost { color:var(--warn); font-weight:800; font-size:13px; margin-bottom:6px; }
+.plant-btn { min-height:32px; padding:0 12px; border:none; border-radius:8px; font-size:12px; font-weight:700; color:#fff; background:var(--primary); width:100%; }
+.plant-btn:disabled { background:#C0C4CC; }
+.real-item { display:flex; align-items:center; gap:12px; padding:14px; background:#FAFBFC; border-radius:12px; margin-bottom:8px; position:relative; }
+.real-emoji { font-size:32px; flex-shrink:0; width:50px; text-align:center; }
+.real-info { flex:1; }
+.real-name { font-size:14px; font-weight:700; }
+.real-cost { font-size:11px; color:var(--warn); margin-top:2px; font-weight:600; }
+.real-btn { min-height:36px; padding:0 18px; border:none; border-radius:18px; font-size:13px; font-weight:700; color:#fff; background:var(--primary); flex-shrink:0; }
+.real-btn:disabled { background:#C0C4CC; }
+
+/* ============ 学科页 ============ */
+.unit-card { background:#fff; border-radius:12px; padding:12px; margin-bottom:8px; border-left:4px solid var(--primary); }
+.unit-title { font-size:13px; font-weight:700; color:#3D6A2E; margin-bottom:6px; }
+.unit-words { font-size:14px; line-height:1.8; color:#1C1E2E; }
+.unit-words span { display:inline-block; background:#F5F8F2; padding:2px 6px; margin:2px; border-radius:4px; font-weight:500; }
+.tip-card { background:#FFF8E1; border-left:4px solid var(--gold); border-radius:8px; padding:12px; margin-top:8px; font-size:12px; color:#5C3A00; line-height:1.6; }
+
+/* ============ 花园视图 ============ */
+.garden-plant { display:flex; align-items:center; gap:12px; padding:12px; background:#F5F8F2; border-radius:12px; margin-bottom:8px; }
+.garden-plant-emoji { font-size:32px; }
+.garden-empty { text-align:center; padding:40px 20px; color:var(--sub); }
+
+/* ============ 生字翻卡 ============ */
+.word-card { display:inline-flex; flex-direction:column; align-items:center; margin:3px; width:54px; cursor:pointer; perspective:200px; }
+.word-card-inner { position:relative; width:54px; height:74px; transition:transform 0.5s; transform-style:preserve-3d; }
+.word-card.flipped .word-card-inner { transform:rotateY(180deg); }
+.word-face { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; background:#FFF; border:1.5px solid #E0E4D6; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.word-front { font-size:22px; font-weight:700; color:var(--text); }
+.word-back { transform:rotateY(180deg); background:linear-gradient(135deg,#FFF8E1,#FFE57F); border-color:#FFC940; padding:4px; }
+.word-back .py { font-size:11px; color:#C04A00; font-weight:600; line-height:1.2; }
+.word-back .wd { font-size:11px; color:#5C3A00; margin-top:2px; }
+.word-speak { font-size:11px; color:var(--primary); margin-top:3px; }
+.en-card { display:inline-flex; flex-direction:column; align-items:center; margin:4px; width:62px; cursor:pointer; }
+.en-front { background:linear-gradient(135deg,#E3F2FD,#BBDEFB); border:1.5px solid #4A90E2; padding:8px; border-radius:8px; text-align:center; }
+.en-front .emoji { font-size:28px; }
+.en-front .en { font-size:13px; font-weight:700; color:#1C1E2E; margin-top:2px; }
+.en-front .zh { font-size:10px; color:#5C3A00; margin-top:2px; }
+
+/* ============ 朗读按钮 ============ */
+.speak-btn { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; background:#E8F5E9; border:1px solid var(--primary); border-radius:14px; color:var(--primary-d); font-size:11px; font-weight:600; cursor:pointer; }
+.speak-btn:active { background:var(--primary); color:#fff; }
+
+/* ============ 闯关测验 ============ */
+.quiz-btn { display:flex; align-items:center; justify-content:center; gap:8px; margin-top:10px; padding:10px 16px; background:linear-gradient(135deg,#FFD93D,#FFC940); color:#5C3A00; border:none; border-radius:12px; font-size:13px; font-weight:700; cursor:pointer; width:100%; }
+.quiz-btn:active { transform:scale(0.98); }
+.quiz-progress { font-size:11px; color:var(--sub); margin:10px 0 6px; text-align:center; }
+.quiz-progress-dots { display:flex; gap:6px; justify-content:center; margin-bottom:14px; }
+.quiz-dot { width:10px; height:10px; border-radius:50%; background:#E0E4D6; }
+.quiz-dot.correct { background:var(--primary); }
+.quiz-dot.wrong { background:var(--danger); }
+.quiz-dot.current { background:var(--gold); transform:scale(1.4); }
+.quiz-question { font-size:18px; font-weight:700; text-align:center; margin:14px 0 16px; color:var(--text); }
+.quiz-question .qhint { font-size:12px; color:var(--sub); font-weight:400; margin-bottom:4px; }
+.quiz-options { display:grid; gap:8px; }
+.quiz-opt { padding:14px; background:#FAFBFC; border:2px solid #EEF0F4; border-radius:10px; font-size:15px; font-weight:600; text-align:center; cursor:pointer; transition:all 0.2s; }
+.quiz-opt:active { transform:scale(0.98); }
+.quiz-opt.correct { background:#E8F8E0; border-color:var(--primary); color:var(--primary-d); }
+.quiz-opt.wrong { background:#FFE8E8; border-color:var(--danger); color:var(--danger); }
+.quiz-opt.disabled { pointer-events:none; opacity:0.6; }
+.quiz-explain { margin-top:10px; padding:10px; background:#FFF8E1; border-left:3px solid var(--gold); border-radius:6px; font-size:12px; color:#5C3A00; line-height:1.5; display:none; }
+.quiz-explain.show { display:block; }
+.quiz-result-icon { font-size:60px; text-align:center; margin:8px 0; }
+.quiz-next-btn { margin-top:12px; padding:12px; width:100%; border:none; border-radius:10px; background:var(--primary); color:#fff; font-size:15px; font-weight:700; cursor:pointer; }
+.quiz-next-btn:active { background:var(--primary-d); }
+
+/* ============ 连击特效 ============ */
+@keyframes pop { 0%{transform:scale(0) rotate(0);} 60%{transform:scale(1.2) rotate(10deg);} 100%{transform:scale(1) rotate(0);} }
+.combo-badge { position:fixed; top:30%; left:50%; transform:translateX(-50%); background:linear-gradient(135deg,#FF6B6B,#FF8C42); color:#fff; padding:14px 24px; border-radius:30px; font-size:22px; font-weight:800; box-shadow:0 4px 14px rgba(255,107,107,0.5); z-index:1100; animation:pop 0.4s; display:none; }
+.combo-badge.show { display:block; }
+@keyframes confetti-fall { 0%{transform:translateY(-100vh) rotate(0);} 100%{transform:translateY(100vh) rotate(720deg);} }
+.confetti { position:fixed; top:0; width:8px; height:14px; z-index:1099; pointer-events:none; animation:confetti-fall 2s linear forwards; }
+
+/* ============ 布置作业 ============ */
+.assign-card { display:flex; align-items:center; gap:10px; padding:12px; background:#fff; border-radius:12px; margin-bottom:8px; border-left:4px solid #EEF0F4; }
+.assign-card.done { border-left-color:var(--primary); background:#F0F8E8; }
+.assign-card.off { opacity:0.5; }
+.assign-toggle { width:28px; height:28px; border-radius:50%; border:2px solid #C0C4CC; background:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; }
+.assign-toggle.on { background:var(--primary); border-color:var(--primary); color:#fff; }
+.assign-toggle-icon { color:#C0C4CC; font-size:14px; font-weight:bold; }
+.assign-toggle.on .assign-toggle-icon { color:#fff; }
+.assign-info { flex:1; min-width:0; }
+.assign-name { font-size:14px; font-weight:600; }
+.assign-note { width:100%; margin-top:6px; padding:6px 8px; border:1px solid #EEF0F4; border-radius:6px; font-size:12px; box-sizing:border-box; }
+.assign-save-btn { width:100%; padding:12px; background:var(--primary); color:#fff; border:none; border-radius:10px; font-size:14px; font-weight:700; margin-top:10px; cursor:pointer; }
+
+/* ============ 错题汇总 ============ */
+.wrong-item { background:#FFF8E1; border-left:4px solid var(--danger); border-radius:10px; padding:12px; margin-bottom:10px; }
+.wrong-q { font-size:14px; font-weight:700; margin-bottom:6px; color:#1C1E2E; }
+.wrong-a { font-size:12px; color:#5C3A00; margin-bottom:6px; }
+.wrong-meta { display:flex; align-items:center; justify-content:space-between; }
+.wrong-tag { font-size:11px; color:#fff; background:var(--primary); padding:2px 8px; border-radius:8px; font-weight:600; }
+.wrong-tag.cn { background:#7BC05F; }
+.wrong-tag.math { background:#4A90E2; }
+.wrong-redo { padding:6px 14px; background:var(--primary); color:#fff; border:none; border-radius:14px; font-size:12px; font-weight:700; cursor:pointer; }
+
+/* ============ 家长模式 ============ */
+.parent-tabs { display:flex; gap:8px; margin-bottom:12px; }
+.parent-tab { flex:1; padding:12px; text-align:center; background:#fff; border:2px solid #EEF0F4; border-radius:12px; font-size:13px; font-weight:700; color:var(--sub); cursor:pointer; }
+.parent-tab.active { background:var(--primary); border-color:var(--primary); color:#fff; }
+.stats-grid { display:grid; gap:0; background:#fff; border-radius:14px; overflow:hidden; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,0.04); }
+.stats-row-p { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid #F0F2F5; }
+.stats-row-p:last-child { border-bottom:none; }
+.stats-row-p .label { font-size:14px; color:#3D6A2E; }
+.stats-row-p .label-icon { margin-right:6px; }
+.stats-row-p .value { font-size:16px; font-weight:800; color:#1C1E2E; }
+.tip-card-parent { background:#FFF8E1; border-left:4px solid var(--gold); border-radius:8px; padding:14px; margin-bottom:12px; font-size:13px; color:#5C3A00; line-height:1.7; }
+.clear-btn { width:100%; padding:14px; background:linear-gradient(135deg,#FFE0E0,#FFCDD2); color:#D32F2F; border:2px solid #FFCDD2; border-radius:12px; font-size:14px; font-weight:700; cursor:pointer; }
+.clear-btn:active { background:#FFCDD2; }
+</style>
+</head>
+<body>
+
+<!-- ============ 顶部状态栏 ============ -->
+<div id="topbar">
+  <div class="topbar-title">🌻 WorkBuddy 学习花园</div>
+  <div class="topbar-subtitle">植物大战僵尸 · 作业守护</div>
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num sun" id="stat-sun">0</div>
+      <div class="stat-label">☀️ 阳光</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num gold" id="stat-gold">0</div>
+      <div class="stat-label">⚙️ 金币</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num done" id="stat-done">0/8</div>
+      <div class="stat-label">✅ 完成</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num sign" id="stat-sign">0</div>
+      <div class="stat-label">🗓 签到</div>
+    </div>
+  </div>
+  <div class="progress-bar"><div class="progress-bar-fill" id="progress-bar"></div></div>
+</div>
+
+<!-- ============ 布局 ============ -->
+<div id="layout">
+  <!-- 左侧侧边导航 -->
+  <nav id="sidenav">
+    <div class="nav-item active" data-view="garden" onclick="switchNav('garden')">
+      <div class="nav-icon">🌻</div><div>学习花园</div>
+    </div>
+    <div class="nav-item" data-view="sunflower" onclick="switchNav('sunflower')">
+      <div class="nav-icon">🌟</div><div>向日葵</div>
+    </div>
+    <div class="nav-item" data-view="chinese" onclick="switchNav('chinese')">
+      <div class="nav-icon">📖</div><div>语文</div>
+    </div>
+    <div class="nav-item" data-view="math" onclick="switchNav('math')">
+      <div class="nav-icon">🔢</div><div>数学</div>
+    </div>
+    <div class="nav-item" data-view="english" onclick="switchNav('english')">
+      <div class="nav-icon">🅰️</div><div>英语</div>
+    </div>
+    <div class="nav-item" data-view="assign" onclick="switchNav('assign')">
+      <div class="nav-icon">📝</div><div>布置作业</div>
+    </div>
+    <div class="nav-item" data-view="wrongbook" onclick="switchNav('wrongbook')">
+      <div class="nav-icon">📕</div><div>错题汇总</div>
+    </div>
+    <div class="nav-item" data-view="reward" onclick="switchNav('reward')">
+      <div class="nav-icon">🎁</div><div>奖励</div>
+    </div>
+    <div class="nav-item" data-view="parent" onclick="switchNav('parent')">
+      <div class="nav-icon">🧒</div><div>家长模式</div>
+    </div>
+  </nav>
+
+  <!-- 主区 -->
+  <main id="app">
+
+    <!-- 1. 学习花园 -->
+    <section id="view-garden" class="view active">
+      <div class="garden-card">
+        <div class="garden-title">📚 一升二暑假打卡</div>
+        <div class="garden-meta">
+          <span>📅 7.27 - 8.28</span>
+          <span>👦 人教版二年级上册</span>
+          <span>⏱ 共33天</span>
+        </div>
+        <div class="garden-tags">
+          <span class="garden-tag">📝 语文·生字</span>
+          <span class="garden-tag">📋 词语表</span>
+          <span class="garden-tag">📖 背诵/课外阅读</span>
+          <span class="garden-tag">🔢 数学·口算</span>
+          <span class="garden-tag">🅰️ 英语·单词</span>
+          <span class="garden-tag">🤸 运动</span>
+          <span class="garden-tag">🧹 家务</span>
+          <span class="garden-tag">📚 阅读打卡</span>
+        </div>
+      </div>
+
+      <div class="zombie-card">
+        <div class="zombie-title">🌻 我的花园 · 僵尸来袭</div>
+        <div class="zombie-status" id="zombie-status">今天全勤，继续保持！</div>
+        <div class="zombie-track" id="zombie-track"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📝 今日作业 <span style="margin-left:auto;color:var(--sub);font-weight:400;font-size:11px;" id="today-date"></span></div>
+        <div id="task-list"></div>
+      </div>
+    </section>
+
+    <!-- 2. 向日葵（我的花园） -->
+    <section id="view-sunflower" class="view">
+      <div class="card">
+        <div class="card-title">🌻 我的花园</div>
+        <div id="my-garden"></div>
+      </div>
+    </section>
+
+    <!-- 3. 语文 -->
+    <section id="view-chinese" class="view">
+      <div class="garden-card">
+        <div class="garden-title">📖 语文 · 人教版二年级上册</div>
+        <div class="garden-meta">
+          <span>👦 二年级</span>
+          <span>📚 8 个单元</span>
+          <span>🎯 重点：识字 + 阅读</span>
+        </div>
+      </div>
+      <div id="chinese-units"></div>
+    </section>
+
+    <!-- 4. 数学 -->
+    <section id="view-math" class="view">
+      <div class="garden-card">
+        <div class="garden-title">🔢 数学 · 人教版二年级上册</div>
+        <div class="garden-meta">
+          <span>📐 长度单位</span>
+          <span>➕ 100以内加减</span>
+          <span>✖️ 表内乘法</span>
+        </div>
+      </div>
+      <div id="math-units"></div>
+    </section>
+
+    <!-- 5. 英语 -->
+    <section id="view-english" class="view">
+      <div class="garden-card">
+        <div class="garden-title">🅰️ 英语 · 二年级起点</div>
+        <div class="garden-meta">
+          <span>🧒 二年级</span>
+          <span>📚 6 个主题</span>
+          <span>🎯 重点：单词 + 跟读</span>
+        </div>
+      </div>
+      <div id="english-units"></div>
+    </section>
+
+    <!-- 6. 布置作业 -->
+    <section id="view-assign" class="view">
+      <div class="garden-card">
+        <div class="garden-title">📝 布置今日作业</div>
+        <div style="font-size:12px;line-height:1.6;color:#3D6A2E;">家长可勾选今天要做的项目，加备注（如"第3课"），保存后主页只显示选中的作业。</div>
+      </div>
+      <div id="assign-list"></div>
+      <button class="assign-save-btn" onclick="saveAssignment()">💾 保存布置</button>
+    </section>
+
+    <!-- 7. 错题汇总 -->
+    <section id="view-wrongbook" class="view">
+      <div class="garden-card">
+        <div class="garden-title">📕 错题汇总</div>
+        <div style="font-size:12px;line-height:1.6;color:#3D6A2E;">闯关答错的题目会自动收录在这里。点"重答"可以再做一次。</div>
+      </div>
+      <div id="wrong-list"></div>
+    </section>
+
+    <!-- 8. 奖励 -->
+    <section id="view-reward" class="view">
+      <div class="balance-card">
+        <div class="balance-label">💰 我的阳光余额</div>
+        <div class="balance-num"><span id="balance-num">0</span> ☀️</div>
+        <div class="balance-tip" id="balance-tip">今日已获 0 阳光</div>
+      </div>
+      <div class="card">
+        <div class="card-title">🛒 奖励商城 · 种子兑换区 <span style="margin-left:auto;font-weight:400;color:var(--sub);font-size:11px;">阳光 <span id="balance-num-2">0</span> ☀️</span></div>
+        <div class="plant-grid" id="plant-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🎁 实物奖励 <span style="margin-left:auto;font-weight:400;color:var(--sub);font-size:11px;">阳光 <span id="balance-num-3">0</span> ☀️</span></div>
+        <div id="real-list"></div>
+      </div>
+    </section>
+
+    <!-- 9. 家长模式 -->
+    <section id="view-parent" class="view">
+      <div class="card">
+        <div class="card-title">🧒 家长模式</div>
+        <div class="parent-tabs">
+          <div class="parent-tab active">👧 Dora</div>
+        </div>
+        <div class="stats-grid" id="parent-stats"></div>
+      </div>
+      <div class="tip-card-parent">📖 <strong>玩法说明</strong><br>完成作业得阳光与金币；漏做则僵尸逼近。背诵可录音、数学可拍照，一键上传云端随时回看。切换上方档案可管理两个孩子。</div>
+      <button class="clear-btn" onclick="clearAllData()">⚠️ 清空 Dora 的打卡进度</button>
+    </section>
+
+  </main>
+</div>
+
+<!-- ============ 弹窗 ============ -->
+<div class="modal-mask" id="modal-mask">
+  <div class="modal" id="modal">
+    <div class="modal-icon" id="modal-icon">⚠️</div>
+    <div class="modal-title" id="modal-title">标题</div>
+    <div class="modal-body" id="modal-body"></div>
+    <button class="modal-btn" id="modal-btn" style="background:var(--primary);" onclick="closeModal()">确定</button>
+  </div>
+</div>
+
+<!-- ============ 闯关测验弹窗 ============ -->
+<div class="modal-mask" id="quiz-mask">
+  <div class="modal" id="quiz-modal" style="max-width:340px;">
+    <div class="quiz-progress" id="quiz-progress">第 1 / 5 题</div>
+    <div class="quiz-progress-dots" id="quiz-dots"></div>
+    <div class="quiz-question" id="quiz-question"></div>
+    <div class="quiz-options" id="quiz-options"></div>
+    <div class="quiz-explain" id="quiz-explain"></div>
+    <button class="quiz-next-btn" id="quiz-next" style="display:none;" onclick="nextQuestion()">下一题 →</button>
+    <button class="modal-btn" id="quiz-close" style="display:none;background:var(--primary);" onclick="closeQuiz()">完成</button>
+  </div>
+</div>
+
+<!-- 连击特效 -->
+<div class="combo-badge" id="combo-badge"></div>
+
+<script>
+// ===================== 数据层 =====================
+const DB = {
+  get(key, def) { try { const v = JSON.parse(localStorage.getItem('dora_'+key)); return v === null ? def : v; } catch(e) { return def; } },
+  set(key, val) { localStorage.setItem('dora_'+key, JSON.stringify(val)); },
+  remove(key) { localStorage.removeItem('dora_'+key); },
+};
+
+// ===================== 8 项作业 =====================
+const TASKS = [
+  {key:'shengzi',  name:'语文·生字',         reward:5,  icon:'📝', desc:'认字、会写字'},
+  {key:'ciyu',     name:'词语表',            reward:5,  icon:'📋', desc:'课本词语表'},
+  {key:'beisong',  name:'语文·背诵/课外阅读',   reward:10, icon:'📖', desc:'课文园地 + 课外绘本'},
+  {key:'koujuan',  name:'数学·口算/复习预习', reward:8,  icon:'🔢', desc:'表内乘法 + 100 以内加减'},
+  {key:'english',  name:'英语·单词/课文',     reward:8,  icon:'🅰️', desc:'基础单词 + 跟读课文'},
+  {key:'sport',    name:'运动·跳绳/舞蹈',     reward:5,  icon:'🤸', desc:'每日运动 15 分钟'},
+  {key:'chore',    name:'家务·每日一项',      reward:5,  icon:'🧹', desc:'自己的事情自己做'},
+  {key:'reading',  name:'阅读·好书打卡',      reward:10, icon:'📚', desc:'亲子共读 20 分钟'},
+];
+
+// ===================== 语文 8 单元（标题+生字+句子）=====================
+const CN_UNITS = [
+  {id:1, name:'第一单元·秋天', desc:'《小蝌蚪找妈妈》《我是什么》《植物妈妈有办法》',
+   words:['两','哪','宽','顶','眼','睛','肚','皮','跳','跑','爷','棵','谢','极','海','洋','带','作','给','保','活','忙','泥','池','教','挖','注','种','乡','孩','坏','吃','唱','哥','弟','姨','做','饭','能','爪','神','活','猪','奶','房','密'],
+   sentences:['小蝌蚪游啊游','我是什么','植物妈妈有办法','迎上去','甩甩尾巴']},
+  {id:2, name:'第二单元·学校生活', desc:'《场景歌》《树之歌》《拍手歌》《田家四季歌》',
+   words:['园','铜','铁','钉','湖','沙','海','桥','军','旗','领','群','滩','船','峡','湾','陆','岛','宝','南','部','些','亮','神','弓','歌','族','齐','走','京','扬','领','导'],
+   sentences:['学校里走','拍手歌','田野四季美']},
+  {id:3, name:'第三单元·儿童生活', desc:'《曹冲称象》《玲玲的画》《一封信》《妈妈睡了》',
+   words:['称','象','像','棵','垂','官','杆','秤','做','岁','站','船','然','底','柱','杆','住','该','极','汗','脸','床','冷','净','室','亲','父','父','奶','妹','急','碗','被','晒','极','甜','发','袜','睡','盘','连','忙','给','暖','冷'],
+   sentences:['曹冲称象','玲玲的画','一封信','妈妈睡了']},
+  {id:4, name:'第四单元·祖国山河', desc:'《登鹳雀楼》《望庐山瀑布》《黄山奇石》《日月潭》',
+   words:['登','楼','依','尽','欲','穷','目','黄','河','海','流','漂','亮','美','丽','雪','奇','石','巨','位','南','部','些','亮','神','弓','歌','族','齐','走','京','扬','领','导'],
+   sentences:['白日依山尽','黄河入海流','欲穷千里目','更上一层楼']},
+  {id:5, name:'第五单元·学习方法', desc:'《坐井观天》《寒号鸟》《我要的是葫芦》《大象的耳朵》',
+   words:['坐','井','观','天','喝','渴','话','喝','谁','怕','跟','朋','友','寒','号','鸟','夜','得','很','当','前','面','敢','晴','朗','眼','睛','治','棵','棵','盯','邻','居','怪','挺','自','己','兔','狐','狸','狼','狸'],
+   sentences:['坐井观天','寒号鸟','我要的是葫芦','大象的耳朵']},
+  {id:6, name:'第六单元·童年故事', desc:'《大禹治水》《朱德的扁担》《难忘的泼水节》《刘胡兰》',
+   words:['治','洪','灾','姓','管','理','扁','担','志','伍','军','命','挥','战','士','泼','龙','炮','汤','锅','端','敬','祝','健','康','街','巷','祝','贺','鲜','艳','美','丽','胡','兰','烈','士','血','淋','淋','拥','抱','敌','人','民'],
+   sentences:['大禹治水','朱德的扁担','难忘的泼水节','刘胡兰']},
+  {id:7, name:'第七单元·自然奥秘', desc:'《古诗二首》《雾在哪里》《雪孩子》《狐狸分奶酪》',
+   words:['寒','故','惊','层','尽','楼','岛','雾','淘','顽','暗','岸','街','梁','甚','于','切','躲','失','踪','迹','漂','亮','雪','孩','子','奶','酪','叼','桌','骂','吵','仔','拌','嘴','帮','让','行','凶','狠','捡','讨','厌'],
+   sentences:['登鹳雀楼','雾在哪里','雪孩子','狐狸分奶酪']},
+  {id:8, name:'第八单元·童话寓言', desc:'《狐假虎威》《狐狸分奶酪》《风娃娃》《羿射九日》',
+   words:['狐','假','虎','威','派','凶','狠','嗓','嗓','吞','兽','敢','派','走','传','腿','嗓','巷','觅','食','奶','酪','桌','骂','吵','仔','拌','嘴','帮','让','凶','狠','检','讨','厌','弓','射','熊','熊','烤','焦','窜','混','灭','挑','艰','难','弓','炎','害','此','新','射','熊'],
+   sentences:['狐假虎威','风娃娃','羿射九日']},
+];
+
+// ===================== 生字带拼音+组词 =====================
+const CN_WORDS_FULL = {
+  1:[{"c":"两","p":"liǎng","w":"两个"},{"c":"哪","p":"nǎ","w":"哪里"},{"c":"宽","p":"kuān","w":"宽广"},{"c":"顶","p":"dǐng","w":"山顶"},{"c":"眼","p":"yǎn","w":"眼睛"},{"c":"睛","p":"jīng","w":"眼睛"},{"c":"肚","p":"dù","w":"肚子"},{"c":"皮","p":"pí","w":"皮球"},{"c":"跳","p":"tiào","w":"跳跃"},{"c":"跑","p":"pǎo","w":"跑步"},{"c":"爷","p":"yé","w":"爷爷"},{"c":"棵","p":"kē","w":"一棵"},{"c":"谢","p":"xiè","w":"谢谢"},{"c":"极","p":"jí","w":"极好"},{"c":"海","p":"hǎi","w":"大海"},{"c":"洋","p":"yáng","w":"海洋"},{"c":"带","p":"dài","w":"带来"},{"c":"作","p":"zuò","w":"作业"},{"c":"给","p":"gěi","w":"给你"},{"c":"保","p":"bǎo","w":"保护"},{"c":"活","p":"huó","w":"生活"},{"c":"忙","p":"máng","w":"忙碌"},{"c":"泥","p":"ní","w":"泥土"},{"c":"池","p":"chí","w":"池塘"},{"c":"教","p":"jiào","w":"教师"},{"c":"挖","p":"wā","w":"挖土"},{"c":"注","p":"zhù","w":"注意"},{"c":"种","p":"zhǒng","w":"种子"},{"c":"乡","p":"xiāng","w":"家乡"},{"c":"孩","p":"hái","w":"孩子"},{"c":"坏","p":"huài","w":"坏掉"},{"c":"吃","p":"chī","w":"吃饭"},{"c":"唱","p":"chàng","w":"唱歌"},{"c":"哥","p":"gē","w":"哥哥"},{"c":"弟","p":"dì","w":"弟弟"},{"c":"姨","p":"yí","w":"阿姨"},{"c":"做","p":"zuò","w":"做事"},{"c":"饭","p":"fàn","w":"米饭"},{"c":"能","p":"néng","w":"能够"},{"c":"爪","p":"zhǎo","w":"爪子"},{"c":"神","p":"shén","w":"神奇"},{"c":"猪","p":"zhū","w":"小猪"},{"c":"奶","p":"nǎi","w":"奶奶"},{"c":"房","p":"fáng","w":"房子"},{"c":"密","p":"mì","w":"密林"}],
+  2:[{"c":"园","p":"yuán","w":"花园"},{"c":"铜","p":"tóng","w":"铜钱"},{"c":"铁","p":"tiě","w":"铁门"},{"c":"钉","p":"dīng","w":"钉子"},{"c":"湖","p":"hú","w":"湖泊"},{"c":"沙","p":"shā","w":"沙滩"},{"c":"海","p":"hǎi","w":"大海"},{"c":"桥","p":"qiáo","w":"小桥"},{"c":"军","p":"jūn","w":"军队"},{"c":"旗","p":"qí","w":"红旗"},{"c":"领","p":"lǐng","w":"带领"},{"c":"群","p":"qún","w":"人群"},{"c":"滩","p":"tān","w":"海滩"},{"c":"船","p":"chuán","w":"小船"},{"c":"峡","p":"xiá","w":"海峡"},{"c":"湾","p":"wān","w":"海湾"},{"c":"陆","p":"lù","w":"陆地"},{"c":"岛","p":"dǎo","w":"小岛"},{"c":"宝","p":"bǎo","w":"宝贝"},{"c":"南","p":"nán","w":"南方"},{"c":"部","p":"bù","w":"部分"},{"c":"些","p":"xiē","w":"一些"},{"c":"亮","p":"liàng","w":"明亮"},{"c":"神","p":"shén","w":"神奇"},{"c":"弓","p":"gōng","w":"弓箭"},{"c":"歌","p":"gē","w":"唱歌"},{"c":"族","p":"zú","w":"民族"},{"c":"齐","p":"qí","w":"齐全"},{"c":"走","p":"zǒu","w":"走路"},{"c":"京","p":"jīng","w":"北京"},{"c":"扬","p":"yáng","w":"飞扬"},{"c":"导","p":"dǎo","w":"向导"},{"c":"巾","p":"jīn","w":"毛巾"},{"c":"红","p":"hóng","w":"红色"},{"c":"帜","p":"zhì","w":"旗帜"},{"c":"飘","p":"piāo","w":"飘扬"},{"c":"杨","p":"yáng","w":"杨树"},{"c":"壮","p":"zhuàng","w":"壮大"},{"c":"繁","p":"fán","w":"繁华"},{"c":"荣","p":"róng","w":"荣耀"},{"c":"忙","p":"máng","w":"忙碌"},{"c":"招","p":"zhāo","w":"招手"},{"c":"呼","p":"hū","w":"呼喊"},{"c":"泼","p":"pō","w":"泼水"},{"c":"皮","p":"pí","w":"皮球"},{"c":"厚","p":"hòu","w":"厚薄"},{"c":"街","p":"jiē","w":"街道"},{"c":"孔","p":"kǒng","w":"孔雀"},{"c":"雀","p":"què","w":"麻雀"},{"c":"锦","p":"jǐn","w":"锦缎"},{"c":"雄","p":"xióng","w":"英雄"},{"c":"鹰","p":"yīng","w":"老鹰"},{"c":"雁","p":"yàn","w":"大雁"},{"c":"鸳","p":"yuān","w":"鸳鸯"},{"c":"鸯","p":"yāng","w":"鸳鸯"},{"c":"鹂","p":"lí","w":"黄鹂"},{"c":"鹭","p":"lù","w":"白鹭"},{"c":"鸥","p":"ōu","w":"海鸥"}],
+  3:[{"c":"称","p":"chēng","w":"称重"},{"c":"象","p":"xiàng","w":"大象"},{"c":"像","p":"xiàng","w":"画像"},{"c":"棵","p":"kē","w":"一棵"},{"c":"垂","p":"chuí","w":"垂下"},{"c":"官","p":"guān","w":"官员"},{"c":"杆","p":"gān","w":"秤杆"},{"c":"秤","p":"chèng","w":"秤砣"},{"c":"做","p":"zuò","w":"做事"},{"c":"岁","p":"suì","w":"年岁"},{"c":"站","p":"zhàn","w":"站立"},{"c":"船","p":"chuán","w":"小船"},{"c":"然","p":"rán","w":"然后"},{"c":"底","p":"dǐ","w":"底下"},{"c":"柱","p":"zhù","w":"柱子"},{"c":"住","p":"zhù","w":"居住"},{"c":"该","p":"gāi","w":"应该"},{"c":"极","p":"jí","w":"极好"},{"c":"汗","p":"hàn","w":"出汗"},{"c":"脸","p":"liǎn","w":"笑脸"},{"c":"床","p":"chuáng","w":"小床"},{"c":"冷","p":"lěng","w":"寒冷"},{"c":"净","p":"jìng","w":"干净"},{"c":"室","p":"shì","w":"教室"},{"c":"亲","p":"qīn","w":"亲爱"},{"c":"父","p":"fù","w":"父亲"},{"c":"奶","p":"nǎi","w":"奶奶"},{"c":"妹","p":"mèi","w":"妹妹"},{"c":"急","p":"jí","w":"着急"},{"c":"碗","p":"wǎn","w":"饭碗"},{"c":"被","p":"bèi","w":"被子"},{"c":"晒","p":"shài","w":"晒太阳"},{"c":"甜","p":"tián","w":"甜美"},{"c":"发","p":"fā","w":"发现"},{"c":"袜","p":"wà","w":"袜子"},{"c":"睡","p":"shuì","w":"睡觉"},{"c":"盘","p":"pán","w":"盘子"},{"c":"连","p":"lián","w":"连忙"},{"c":"忙","p":"máng","w":"忙碌"},{"c":"给","p":"gěi","w":"给你"},{"c":"暖","p":"nuǎn","w":"温暖"}],
+  4:[{"c":"登","p":"dēng","w":"登山"},{"c":"楼","p":"lóu","w":"高楼"},{"c":"依","p":"yī","w":"依靠"},{"c":"尽","p":"jǐn","w":"尽头"},{"c":"欲","p":"yù","w":"欲望"},{"c":"穷","p":"qióng","w":"贫穷"},{"c":"目","p":"mù","w":"目光"},{"c":"黄","p":"huáng","w":"黄色"},{"c":"河","p":"hé","w":"大河"},{"c":"海","p":"hǎi","w":"大海"},{"c":"流","p":"liú","w":"流水"},{"c":"漂","p":"piāo","w":"漂亮"},{"c":"亮","p":"liàng","w":"明亮"},{"c":"美","p":"měi","w":"美丽"},{"c":"丽","p":"lì","w":"华丽"},{"c":"雪","p":"xuě","w":"下雪"},{"c":"奇","p":"qí","w":"奇妙"},{"c":"石","p":"shí","w":"石头"},{"c":"巨","p":"jù","w":"巨大"},{"c":"位","p":"wèi","w":"座位"},{"c":"南","p":"nán","w":"南方"},{"c":"部","p":"bù","w":"部分"},{"c":"些","p":"xiē","w":"一些"},{"c":"神","p":"shén","w":"神奇"},{"c":"弓","p":"gōng","w":"弓箭"},{"c":"歌","p":"gē","w":"唱歌"},{"c":"族","p":"zú","w":"民族"},{"c":"齐","p":"qí","w":"齐全"},{"c":"走","p":"zǒu","w":"走路"},{"c":"京","p":"jīng","w":"北京"},{"c":"扬","p":"yáng","w":"飞扬"},{"c":"领","p":"lǐng","w":"带领"},{"c":"导","p":"dǎo","w":"向导"}],
+  5:[{"c":"坐","p":"zuò","w":"坐下"},{"c":"井","p":"jǐng","w":"水井"},{"c":"观","p":"guān","w":"观看"},{"c":"天","p":"tiān","w":"天空"},{"c":"喝","p":"hē","w":"喝水"},{"c":"渴","p":"kě","w":"口渴"},{"c":"话","p":"huà","w":"说话"},{"c":"谁","p":"shuí","w":"是谁"},{"c":"怕","p":"pà","w":"害怕"},{"c":"跟","p":"gēn","w":"跟着"},{"c":"朋","p":"péng","w":"朋友"},{"c":"友","p":"yǒu","w":"朋友"},{"c":"寒","p":"hán","w":"寒冷"},{"c":"号","p":"hào","w":"号角"},{"c":"鸟","p":"niǎo","w":"小鸟"},{"c":"夜","p":"yè","w":"夜晚"},{"c":"得","p":"dé","w":"得到"},{"c":"很","p":"hěn","w":"很多"},{"c":"当","p":"dāng","w":"当时"},{"c":"前","p":"qián","w":"前面"},{"c":"面","p":"miàn","w":"面孔"},{"c":"敢","p":"gǎn","w":"勇敢"},{"c":"晴","p":"qíng","w":"晴天"},{"c":"朗","p":"lǎng","w":"朗读"},{"c":"眼","p":"yǎn","w":"眼睛"},{"c":"睛","p":"jīng","w":"眼睛"},{"c":"治","p":"zhì","w":"治疗"},{"c":"棵","p":"kē","w":"一棵"},{"c":"盯","p":"dīng","w":"盯着"},{"c":"邻","p":"lín","w":"邻居"},{"c":"居","p":"jū","w":"居住"},{"c":"怪","p":"guài","w":"奇怪"},{"c":"挺","p":"tǐng","w":"挺好"},{"c":"自","p":"zì","w":"自己"},{"c":"己","p":"jǐn","w":"自己"},{"c":"兔","p":"tù","w":"兔子"},{"c":"狐","p":"hú","w":"狐狸"},{"c":"狸","p":"lí","w":"狸猫"},{"c":"狼","p":"láng","w":"狼狗"}],
+  6:[{"c":"治","p":"zhì","w":"治疗"},{"c":"洪","p":"hóng","w":"洪水"},{"c":"灾","p":"zāi","w":"灾难"},{"c":"姓","p":"xìng","w":"姓名"},{"c":"管","p":"guǎn","w":"管理"},{"c":"理","p":"lǐ","w":"道理"},{"c":"扁","p":"biǎn","w":"扁担"},{"c":"担","p":"dān","w":"扁担"},{"c":"志","p":"zhì","w":"志气"},{"c":"伍","p":"wǔ","w":"队伍"},{"c":"军","p":"jūn","w":"军队"},{"c":"命","p":"mìng","w":"命令"},{"c":"挥","p":"huī","w":"指挥"},{"c":"战","p":"zhàn","w":"战斗"},{"c":"士","p":"shì","w":"战士"},{"c":"泼","p":"pō","w":"泼水"},{"c":"龙","p":"lóng","w":"巨龙"},{"c":"炮","p":"pào","w":"鞭炮"},{"c":"汤","p":"tāng","w":"汤水"},{"c":"锅","p":"guō","w":"铁锅"},{"c":"端","p":"duān","w":"端水"},{"c":"敬","p":"jìng","w":"敬爱"},{"c":"祝","p":"zhù","w":"祝福"},{"c":"健","p":"jiàn","w":"健康"},{"c":"康","p":"kāng","w":"健康"},{"c":"街","p":"jiē","w":"街道"},{"c":"巷","p":"xiàng","w":"小巷"},{"c":"贺","p":"hè","w":"祝贺"},{"c":"鲜","p":"xiān","w":"鲜花"},{"c":"艳","p":"yàn","w":"鲜艳"},{"c":"美","p":"měi","w":"美丽"},{"c":"丽","p":"lì","w":"华丽"},{"c":"胡","p":"hú","w":"胡子"},{"c":"兰","p":"lán","w":"兰花"},{"c":"烈","p":"liè","w":"烈士"},{"c":"血","p":"xuè","w":"鲜血"},{"c":"淋","p":"lín","w":"淋湿"},{"c":"拥","p":"yōng","w":"拥抱"},{"c":"抱","p":"bào","w":"拥抱"},{"c":"敌","p":"dí","w":"敌人"},{"c":"人","p":"rén","w":"人民"},{"c":"民","p":"mín","w":"民子"}],
+  7:[{"c":"寒","p":"hán","w":"寒冷"},{"c":"故","p":"gù","w":"故事"},{"c":"惊","p":"jīng","w":"惊奇"},{"c":"层","p":"céng","w":"楼层"},{"c":"尽","p":"jǐn","w":"尽头"},{"c":"楼","p":"lóu","w":"高楼"},{"c":"岛","p":"dǎo","w":"小岛"},{"c":"雾","p":"wù","w":"大雾"},{"c":"淘","p":"táo","w":"淘气"},{"c":"顽","p":"wán","w":"顽固"},{"c":"暗","p":"àn","w":"黑暗"},{"c":"岸","p":"àn","w":"海岸"},{"c":"街","p":"jiē","w":"街道"},{"c":"梁","p":"liáng","w":"桥梁"},{"c":"甚","p":"shèn","w":"甚至"},{"c":"于","p":"yú","w":"于是"},{"c":"切","p":"qiè","w":"一切"},{"c":"躲","p":"duǒ","w":"躲藏"},{"c":"失","p":"shī","w":"失去"},{"c":"踪","p":"zōng","w":"踪迹"},{"c":"迹","p":"jì","w":"足迹"},{"c":"漂","p":"piāo","w":"漂亮"},{"c":"亮","p":"liàng","w":"明亮"},{"c":"雪","p":"xuě","w":"下雪"},{"c":"孩","p":"hái","w":"孩子"},{"c":"子","p":"zi","w":"孩子"},{"c":"奶","p":"nǎi","w":"奶奶"},{"c":"酪","p":"lào","w":"奶酪"},{"c":"叼","p":"diāo","w":"叼着"},{"c":"桌","p":"zhuō","w":"桌子"},{"c":"骂","p":"mà","w":"骂人"},{"c":"吵","p":"chǎo","w":"吵闹"},{"c":"仔","p":"zǎi","w":"仔细"},{"c":"拌","p":"bàn","w":"拌嘴"},{"c":"嘴","p":"zuǐ","w":"嘴巴"},{"c":"帮","p":"bāng","w":"帮助"},{"c":"让","p":"ràng","w":"让座"},{"c":"行","p":"xíng","w":"行走"},{"c":"凶","p":"xiōng","w":"凶恶"},{"c":"狠","p":"hěn","w":"狠心"},{"c":"捡","p":"jiǎn","w":"捡起"},{"c":"讨","p":"tǎo","w":"讨厌"},{"c":"厌","p":"yàn","w":"讨厌"}],
+  8:[{"c":"狐","p":"hú","w":"狐狸"},{"c":"假","p":"jiǎ","w":"假如"},{"c":"虎","p":"hǔ","w":"老虎"},{"c":"威","p":"wēi","w":"威风"},{"c":"派","p":"pài","w":"派送"},{"c":"凶","p":"xiōng","w":"凶恶"},{"c":"狠","p":"hěn","w":"狠心"},{"c":"嗓","p":"sǎng","w":"嗓子"},{"c":"吞","p":"tūn","w":"吞下"},{"c":"兽","p":"shòu","w":"野兽"},{"c":"敢","p":"gǎn","w":"勇敢"},{"c":"走","p":"zǒu","w":"走路"},{"c":"传","p":"chuán","w":"传说"},{"c":"腿","p":"tuǐ","w":"大腿"},{"c":"巷","p":"xiàng","w":"小巷"},{"c":"觅","p":"mì","w":"寻觅"},{"c":"食","p":"shí","w":"食物"},{"c":"奶","p":"nǎi","w":"奶奶"},{"c":"酪","p":"lào","w":"奶酪"},{"c":"桌","p":"zhuō","w":"桌子"},{"c":"骂","p":"mà","w":"骂人"},{"c":"吵","p":"chǎo","w":"吵闹"},{"c":"仔","p":"zǎi","w":"仔细"},{"c":"拌","p":"bàn","w":"拌嘴"},{"c":"嘴","p":"zuǐ","w":"嘴巴"},{"c":"帮","p":"bāng","w":"帮助"},{"c":"让","p":"ràng","w":"让座"},{"c":"检","p":"jiǎn","w":"检查"},{"c":"讨","p":"tǎo","w":"讨厌"},{"c":"厌","p":"yàn","w":"讨厌"},{"c":"弓","p":"gōng","w":"弓箭"},{"c":"射","p":"shè","w":"射击"},{"c":"熊","p":"xióng","w":"黑熊"},{"c":"烤","p":"kǎo","w":"烤肉"},{"c":"焦","p":"jiāo","w":"焦黑"},{"c":"窜","p":"cuàn","w":"逃窜"},{"c":"混","p":"hùn","w":"混合"},{"c":"灭","p":"miè","w":"消灭"},{"c":"挑","p":"tiāo","w":"挑水"},{"c":"艰","p":"jiān","w":"艰难"},{"c":"难","p":"nán","w":"困难"},{"c":"炎","p":"yán","w":"发炎"},{"c":"害","p":"hài","w":"害虫"},{"c":"此","p":"cǐ","w":"因此"},{"c":"新","p":"xīn","w":"新年"}],
+};
+
+// ===================== 数学 8 单元 =====================
+const MATH_UNITS = [
+  {id:1, name:'第一单元·长度单位', desc:'厘米、米的认识',
+   content:'认识厘米：1厘米 ≈ 一颗花生宽。尺子最小是 1cm。\n认识米：1米 = 100厘米。1米 ≈ 一个大人张开双臂。\n练习：量一量课本、铅笔、桌子。'},
+  {id:2, name:'第二单元·100 以内加减法', desc:'不进位/进位加减、竖式计算',
+   content:'不进位加：35 + 24 = 59（个位加个位，十位加十位）\n进位加：35 + 27 = 62（个位满 10 进 1）\n不退位减：58 - 23 = 35\n退位减：62 - 27 = 35（个位不够借十位）\n★ 竖式要数位对齐，从个位算起'},
+  {id:3, name:'第三单元·角的初步认识', desc:'角的大小、画角',
+   content:'角有 1 个顶点、2 条边。\n角的大小与边的长短无关，与张开的大小有关。\n画角：从一个点起，用尺子向不同方向画两条线。'},
+  {id:4, name:'第四单元·表内乘法（一）', desc:'2-6 的乘法口诀',
+   content:'乘法是几个相同加数的简便运算。\n2×3 = 6（2 个 3 相加）\n★ 重点口诀：\n一一得一 · 二二得四 · 三三得九 · 四四十六 · 五五二十五 · 六六三十六\n二四得八 · 三四十二 · 四五二十 · 五六三十 · 三六十八 · 二六十二'},
+  {id:5, name:'第五单元·观察物体', desc:'从不同方向观察物体',
+   content:'从前面、后面、左面、右面观察一个物体，看到的样子可能不同。\n练习：把文具盒、积木摆一摆，从四个方向观察并画下来。'},
+  {id:6, name:'第六单元·表内乘法（二）', desc:'7、8、9 的乘法口诀',
+   content:'★ 重点口诀：\n七七四十九 · 八八六十四 · 九九八十一\n七八五十六 · 七九六十三 · 八九七十二'},
+  {id:7, name:'第七单元·认识时间', desc:'时、分、秒',
+   content:'1 时 = 60 分，1 分 = 60 秒。\n钟面上：长针是分针，短针是时针。\n读时间：几时几分（如 8 时 30 分 = 8:30）。\n生活应用：1 分钟能写多少字？能跳多少绳？'},
+  {id:8, name:'第八单元·数学广角', desc:'搭配、推理',
+   content:'搭配：用 1、2、3 三个数字能组成多少个两位数？\n用 3 件上衣和 2 条裤子，能搭配出几种穿法？\n3 × 2 = 6 种。\n简单的推理：最重 / 最轻 / 中间。'},
+];
+
+// ===================== 英语 6 主题 =====================
+const EN_UNITS = [
+  {id:1, name:'Unit 1 · 颜色 Colors', desc:'red/yellow/blue/green/orange/black/white/pink/purple/brown',
+   words:[{en:'red',zh:'红色',emoji:'🔴'},{en:'yellow',zh:'黄色',emoji:'🟡'},{en:'blue',zh:'蓝色',emoji:'🔵'},{en:'green',zh:'绿色',emoji:'🟢'},{en:'orange',zh:'橙色',emoji:'🟠'},{en:'black',zh:'黑色',emoji:'⚫'},{en:'white',zh:'白色',emoji:'⚪'},{en:'pink',zh:'粉色',emoji:'🌸'},{en:'purple',zh:'紫色',emoji:'🟣'},{en:'brown',zh:'棕色',emoji:'🟤'}],
+   sentences:['What color is it? It is red.','I like yellow.','Look at the blue sky.']},
+  {id:2, name:'Unit 2 · 动物 Animals', desc:'cat/dog/bird/fish/rabbit/tiger/lion/monkey/duck/elephant',
+   words:[{en:'cat',zh:'小猫',emoji:'🐱'},{en:'dog',zh:'小狗',emoji:'🐶'},{en:'bird',zh:'小鸟',emoji:'🐦'},{en:'fish',zh:'小鱼',emoji:'🐟'},{en:'rabbit',zh:'兔子',emoji:'🐰'},{en:'tiger',zh:'老虎',emoji:'🐯'},{en:'lion',zh:'狮子',emoji:'🦁'},{en:'monkey',zh:'猴子',emoji:'🐵'},{en:'duck',zh:'鸭子',emoji:'🦆'},{en:'elephant',zh:'大象',emoji:'🐘'}],
+   sentences:['I have a cat.','The bird can fly.','I like animals.']},
+  {id:3, name:'Unit 3 · 水果 Fruits', desc:'apple/banana/orange/grape/pear/watermelon/peach/mango/strawberry',
+   words:[{en:'apple',zh:'苹果',emoji:'🍎'},{en:'banana',zh:'香蕉',emoji:'🍌'},{en:'orange',zh:'橙子',emoji:'🍊'},{en:'grape',zh:'葡萄',emoji:'🍇'},{en:'pear',zh:'梨',emoji:'🍐'},{en:'watermelon',zh:'西瓜',emoji:'🍉'},{en:'peach',zh:'桃子',emoji:'🍑'},{en:'mango',zh:'芒果',emoji:'🥭'},{en:'strawberry',zh:'草莓',emoji:'🍓'}],
+   sentences:['I like apples.','An apple a day, keeps the doctor away.','Have some grapes.']},
+  {id:4, name:'Unit 4 · 数字 Numbers', desc:'one/two/three/four/five/six/seven/eight/nine/ten',
+   words:[{en:'one',zh:'一',emoji:'1️⃣'},{en:'two',zh:'二',emoji:'2️⃣'},{en:'three',zh:'三',emoji:'3️⃣'},{en:'four',zh:'四',emoji:'4️⃣'},{en:'five',zh:'五',emoji:'5️⃣'},{en:'six',zh:'六',emoji:'6️⃣'},{en:'seven',zh:'七',emoji:'7️⃣'},{en:'eight',zh:'八',emoji:'8️⃣'},{en:'nine',zh:'九',emoji:'9️⃣'},{en:'ten',zh:'十',emoji:'🔟'}],
+   sentences:['How many apples? One, two, three!','I am seven years old.','Open your book, page ten.']},
+  {id:5, name:'Unit 5 · 礼貌用语 Polite', desc:'hello/thank you/please/sorry/excuse me/goodbye/yes/no',
+   words:[{en:'hello',zh:'你好',emoji:'👋'},{en:'thank you',zh:'谢谢',emoji:'🙏'},{en:'please',zh:'请',emoji:'🤲'},{en:'sorry',zh:'对不起',emoji:'😔'},{en:'excuse me',zh:'打扰一下',emoji:'🤭'},{en:'goodbye',zh:'再见',emoji:'👋'},{en:'yes',zh:'是的',emoji:'👍'},{en:'no',zh:'不是',emoji:'👎'}],
+   sentences:['Hello, I am Dora!','Thank you very much.','You are welcome.']},
+  {id:6, name:'Unit 6 · 家庭 Family', desc:'mom/dad/baby/brother/sister/grandma/grandpa/friend',
+   words:[{en:'mom',zh:'妈妈',emoji:'👩'},{en:'dad',zh:'爸爸',emoji:'👨'},{en:'baby',zh:'宝宝',emoji:'👶'},{en:'brother',zh:'哥哥/弟弟',emoji:'👦'},{en:'sister',zh:'姐姐/妹妹',emoji:'👧'},{en:'grandma',zh:'奶奶/外婆',emoji:'👵'},{en:'grandpa',zh:'爷爷/外公',emoji:'👴'},{en:'friend',zh:'朋友',emoji:'🤝'}],
+   sentences:['I love my family.','This is my mom.','My dad is tall.']},
+];
+
+// ===================== 植物 =====================
+const PLANTS = [
+  {id:'sunflower',  emoji:'🌻', name:'向日葵',  cost:50,  level:1, desc:'入门守护'},
+  {id:'peashooter', emoji:'🌱', name:'豌豆射手', cost:80,  level:1, desc:'基础攻击'},
+  {id:'wallnut',    emoji:'🥜', name:'坚果墙',   cost:150, level:2, desc:'坚固防线'},
+  {id:'snowpea',    emoji:'❄️', name:'寒冰射手', cost:200, level:3, desc:'减速僵尸'},
+  {id:'bamboo',     emoji:'🎋', name:'竹筒书生', cost:250, level:4, desc:'学霸坐镇'},
+  {id:'cherry',     emoji:'🍒', name:'樱桃炸弹', cost:300, level:5, desc:'范围清场'},
+];
+
+// ===================== 实物奖励（4 项，与模板一致）=====================
+const REALS = [
+  {id:'tv',     emoji:'📺', name:'看 30 分钟电视',  cost:15},
+  {id:'ice',    emoji:'🍦', name:'吃冰淇淋',        cost:20},
+  {id:'park',   emoji:'🎡', name:'去一次游乐园',    cost:150},
+  {id:'book',   emoji:'📖', name:'买一本新书',      cost:200},
+];
+
+// ===================== 辅助 =====================
+function todayKey(d) { d = d || new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fmtDate(d) { const w=['日','一','二','三','四','五','六'][d.getDay()]; return (d.getMonth()+1)+'月'+d.getDate()+'日 周'+w; }
+
+// ===================== 阳光经济 =====================
+function getSun() { return DB.get('sun', 0); }
+function addSun(delta) { const v = Math.max(0, getSun() + delta); DB.set('sun', v); return v; }
+
+// ===================== 数据迁移 =====================
+function migrateCheckins() {
+  const oldPoints = DB.get('points', null);
+  if (oldPoints !== null && DB.get('sun', null) === null) {
+    DB.set('sun', oldPoints);
+    DB.remove('points');
+  }
+}
+
+// ===================== 今日完成统计 =====================
+function getTodayCheckins() { return DB.get('checkins', {})[todayKey()] || {}; }
+function getDoneCount() { const c = getTodayCheckins(); return TASKS.filter(t => c[t.key]).length; }
+function getStreak() {
+  const data = DB.get('checkins', {}); let streak = 0; const d = new Date();
+  while (true) { const k = todayKey(d); const day = data[k] || {}; const done = TASKS.filter(t => day[t.key]).length; if (done === TASKS.length) { streak++; d.setDate(d.getDate()-1); } else break; }
+  return streak;
+}
+function checkSignToday() { return getStreak(); }
+
+// ===================== 僵尸来袭 =====================
+function getZombiePosition() {
+  const undone = TASKS.length - getDoneCount();
+  const pos = Math.min(9, undone - 1);
+  return { pos, undone };
+}
+function renderZombie() {
+  const { pos, undone } = getZombiePosition();
+  const track = document.getElementById('zombie-track');
+  let html = '';
+  for (let i = 0; i < 10; i++) {
+    let cellClass = 'zombie-cell';
+    let content = '';
+    if (i === 0) { cellClass += ' sun-pos'; content = '🌻'; }
+    else if (i === 9) { cellClass += ' house'; content = '🏠'; }
+    else if (i === 8) { cellClass += ' flag'; content = '🚩'; }
+    if (i === pos) { cellClass += ' zombie-pos'; content = '🧟'; }
+    else if (i > pos && i < 9 && i !== 8) { cellClass += ' occupied'; }
+    html += `<div class="${cellClass}">${content}</div>`;
+  }
+  track.innerHTML = html;
+  const status = document.getElementById('zombie-status');
+  if (undone === 0 || pos < 0) status.textContent = '🛡️ 今天全勤！僵尸被挡在花园外，继续保持！';
+  else if (undone <= 2) status.textContent = `⚠️ 还有 ${undone} 项没完成，僵尸距离家门 ${9-pos} 格。`;
+  else if (undone <= 5) status.textContent = `🚨 ${undone} 项未完成！僵尸已推进到第 ${pos+1} 格！赶紧补做！`;
+  else status.textContent = `☠️ 僵尸距离家门 ${9-pos} 格！${undone} 项作业要立刻补！`;
+}
+
+// ===================== 左侧导航切换 =====================
+function switchNav(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(t => t.classList.toggle('active', t.dataset.view===name));
+  // 渲染对应页
+  if (name==='garden') renderGarden();
+  if (name==='sunflower') renderMyGarden();
+  if (name==='chinese') renderChinese();
+  if (name==='math') renderMath();
+  if (name==='english') renderEnglish();
+  if (name==='assign') renderAssign();
+  if (name==='wrongbook') renderWrongbook();
+  if (name==='reward') renderReward();
+  if (name==='parent') renderParent();
+  document.getElementById('app').scrollTop = 0;
+}
+
+// ===================== 顶部状态栏 =====================
+function renderTopbar() {
+  document.getElementById('stat-sun').textContent = getSun();
+  document.getElementById('stat-gold').textContent = DB.get('gold', 0);
+  document.getElementById('stat-done').textContent = getDoneCount()+'/'+TASKS.length;
+  document.getElementById('stat-sign').textContent = checkSignToday();
+  document.getElementById('progress-bar').style.width = (getDoneCount()/TASKS.length*100)+'%';
+}
+
+// ===================== 主页 =====================
+function getActiveTasks() {
+  // 优先用家长布置（assign），否则用全部
+  const a = DB.get('assign_'+todayKey(), null);
+  if (a && a.active) return TASKS.filter(t => a.active[t.key]);
+  return TASKS;
+}
+function renderGarden() {
+  renderTopbar();
+  renderZombie();
+  document.getElementById('today-date').textContent = fmtDate(new Date());
+  const list = document.getElementById('task-list');
+  const c = getTodayCheckins();
+  const active = getActiveTasks();
+  if (!active.length) {
+    list.innerHTML = '<div style="text-align:center;color:var(--sub);padding:20px;">📝 今天没有布置作业<br>去布置作业加一些吧</div>';
+    return;
+  }
+  list.innerHTML = active.map(t => {
+    const done = !!c[t.key];
+    return `<div class="task-item ${done?'done':''}">
+      <div class="task-emoji-box">${t.icon}</div>
+      <div class="task-info">
+        <div class="task-name">${t.name}</div>
+        <div class="task-desc">${t.desc}</div>
+      </div>
+      <div class="task-reward-amount">+${t.reward} ☀️</div>
+      <div class="task-action ${done?'done':''}" onclick="toggleTask('${t.key}')">
+        <span class="task-action-icon">${done?'✓':''}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ===================== 我的花园 =====================
+function renderMyGarden() {
+  renderTopbar();
+  const garden = DB.get('garden', []);
+  const html = document.getElementById('my-garden');
+  if (!garden.length) {
+    html.innerHTML = '<div class="garden-empty">🌱 花园还空着<br>去奖励页兑换种子种植吧！</div>';
+    return;
+  }
+  const count = {};
+  garden.forEach(g => count[g.id] = (count[g.id]||0)+1);
+  html.innerHTML = Object.entries(count).map(([pid, n]) => {
+    const p = PLANTS.find(x=>x.id===pid);
+    return `<div class="garden-plant">
+      <div class="garden-plant-emoji">${p.emoji}</div>
+      <div style="flex:1;">
+        <div style="font-weight:700;">${p.name}</div>
+        <div style="font-size:11px; color:var(--sub);">${p.desc}</div>
+      </div>
+      <div style="font-size:14px; font-weight:700; color:var(--primary);">×${n}</div>
+    </div>`;
+  }).join('');
+}
+
+// ===================== 语文 =====================
+function renderChinese() {
+  renderTopbar();
+  document.getElementById('chinese-units').innerHTML = CN_UNITS.map(u => {
+    const words = CN_WORDS_FULL[u.id] || [];
+    return `<div class="unit-card">
+      <div class="unit-title">📖 ${u.name}</div>
+      <div style="font-size:11px; color:var(--sub); margin-bottom:6px;">${u.desc}</div>
+      <div style="font-size:12px; color:var(--sub); margin-bottom:6px; display:flex; align-items:center; gap:8px;">
+        重点句：
+        <span class="speak-btn" onclick="speak('${u.sentences.join('，')}')">🔊 朗读</span>
+      </div>
+      <div style="background:#F5F8F2; padding:8px; border-radius:6px; font-size:13px; margin-bottom:10px; line-height:1.6;">
+        ${u.sentences.map(s=>'「'+s+'」').join(' · ')}
+      </div>
+      <div style="font-size:12px; color:var(--sub); margin-bottom:8px; display:flex; align-items:center; justify-content:space-between;">
+        <span>生字（${words.length} 字）· 点击翻卡看拼音</span>
+        <span class="speak-btn" onclick="speakUnitWords(${u.id})">🔊 全部朗读</span>
+      </div>
+      <div class="unit-words">
+        ${words.map(w=>`<div class="word-card" onclick="flipCard(this, '${w.c}', '${w.p}', '${w.w}')">
+          <div class="word-card-inner">
+            <div class="word-face word-front">${w.c}</div>
+            <div class="word-face word-back">
+              <div class="py">${w.p}</div>
+              <div class="wd">${w.w}</div>
+            </div>
+          </div>
+          <div class="word-speak">🔊</div>
+        </div>`).join('')}
+      </div>
+      <button class="quiz-btn" onclick="startQuiz('cn', ${u.id})">
+        🎯 闯关测验 · 5 题挑战
+      </button>
+    </div>`;
+  }).join('') + `<div class="tip-card">💡 <strong>学习方法：</strong>点击生字卡片可以翻面看拼音和组词；点 🔊 朗读。每学完一个单元做闯关测验，答对 1 题 +5 阳光！</div>`;
+}
+
+// ===================== 数学 =====================
+function renderMath() {
+  renderTopbar();
+  document.getElementById('math-units').innerHTML = MATH_UNITS.map(u => `
+    <div class="unit-card">
+      <div class="unit-title">🔢 ${u.name}</div>
+      <div style="font-size:11px; color:var(--sub); margin-bottom:8px; display:flex; align-items:center; gap:8px;">
+        ${u.desc}
+        <span class="speak-btn" onclick="speak('${u.name.replace(/[#·]/g,'')}知识点：${u.desc}')">🔊 朗读</span>
+      </div>
+      <div style="background:#F5F8F2; padding:10px; border-radius:6px; font-size:13px; line-height:1.8; white-space:pre-line;">${u.content}</div>
+      <button class="quiz-btn" onclick="startQuiz('math', ${u.id})">
+        🎯 闯关测验 · 5 题挑战
+      </button>
+    </div>
+  `).join('') + `<div class="tip-card">💡 <strong>口诀记忆法：</strong>乘法口诀可以和孩子"对山歌"——家长说上半句，孩子接下半句，比单纯背诵记得更牢！</div>`;
+}
+
+// ===================== 英语 =====================
+function renderEnglish() {
+  renderTopbar();
+  document.getElementById('english-units').innerHTML = EN_UNITS.map(u => `
+    <div class="unit-card">
+      <div class="unit-title">🅰️ ${u.name}</div>
+      <div style="font-size:11px; color:var(--sub); margin-bottom:6px;">${u.desc}</div>
+      <div style="font-size:12px; color:var(--sub); margin-bottom:6px; display:flex; align-items:center; gap:8px;">
+        例句：
+        <span class="speak-btn" onclick="speakEn('${u.sentences.join('. ')}')">🔊 朗读</span>
+      </div>
+      <div style="background:#E3F2FD; padding:8px; border-radius:6px; font-size:12px; margin-bottom:10px; line-height:1.6; color:#1C1E2E;">
+        ${u.sentences.map(s=>'「'+s+'」').join(' · ')}
+      </div>
+      <div style="font-size:12px; color:var(--sub); margin-bottom:8px;">单词（${u.words.length} 个）· 点卡片听发音</div>
+      <div class="unit-words">
+        ${u.words.map(w=>`<div class="en-card" onclick="speakEn('${w.en}');this.classList.toggle('flipped')">
+          <div class="en-front">
+            <div class="emoji">${w.emoji}</div>
+            <div class="en">${w.en}</div>
+            <div class="zh">${w.zh}</div>
+          </div>
+        </div>`).join('')}
+      </div>
+      <button class="quiz-btn" onclick="startQuiz('en', ${u.id})">
+        🎯 闯关测验 · 5 题挑战
+      </button>
+    </div>
+  `).join('') + `<div class="tip-card">💡 <strong>学习建议：</strong>每天 5 个新单词 + 跟读 3 遍例句。家长可以用单词卡玩游戏，孩子指认得分。</div>`;
+}
+
+// ===================== 布置作业 =====================
+function renderAssign() {
+  renderTopbar();
+  const a = DB.get('assign_'+todayKey(), {active:null, note:{}});
+  const active = a.active || {}; // {taskKey: true/false}
+  const notes = a.note || {};
+  const html = document.getElementById('assign-list');
+  html.innerHTML = TASKS.map(t => {
+    const on = active[t.key] !== false; // 默认全选
+    return `<div class="assign-card ${on?'':'off'}">
+      <div class="assign-toggle ${on?'on':''}" onclick="toggleAssign(this, '${t.key}')">
+        <span class="assign-toggle-icon">${on?'✓':''}</span>
+      </div>
+      <div class="assign-info">
+        <div class="assign-name">${t.icon} ${t.name}</div>
+        <input type="text" class="assign-note" data-task="${t.key}" placeholder="备注：第几课 / 多少页（可选）" value="${notes[t.key]||''}">
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleAssign(el, taskKey) {
+  el.classList.toggle('on');
+  el.querySelector('.assign-toggle-icon').textContent = el.classList.contains('on') ? '✓' : '';
+  el.parentElement.classList.toggle('off');
+}
+function saveAssignment() {
+  const active = {};
+  const note = {};
+  document.querySelectorAll('.assign-toggle').forEach(el => {
+    const taskKey = el.parentElement.querySelector('.assign-note').dataset.task;
+    active[taskKey] = el.classList.contains('on');
+    note[taskKey] = el.parentElement.querySelector('.assign-note').value;
+  });
+  DB.set('assign_'+todayKey(), {active, note});
+  showModal('✅','已保存','今天布置的作业已保存。<br>主页"今日作业"只显示勾选项。', '#7BC05F');
+}
+
+// ===================== 错题汇总 =====================
+function addWrongQuestion(subject, unitId, q) {
+  const list = DB.get('wrongbook', []);
+  // 去重（同一题不重复）
+  const key = subject+'_'+unitId+'_'+q.question;
+  if (list.find(w => w.key === key)) return;
+  list.unshift({
+    key, ts: Date.now(),
+    subject, unitId,
+    question: q.question,
+    options: q.options,
+    answer: q.answer,
+    explain: q.explain,
+  });
+  DB.set('wrongbook', list.slice(0, 100));
+}
+function renderWrongbook() {
+  renderTopbar();
+  const list = DB.get('wrongbook', []);
+  const html = document.getElementById('wrong-list');
+  if (!list.length) {
+    html.innerHTML = '<div class="garden-empty">🎉 目前没有错题<br>闯关答错的题会自动收录</div>';
+    return;
+  }
+  html.innerHTML = list.map(w => {
+    const subj = w.subject==='cn' ? '语文' : w.subject==='math' ? '数学' : '英语';
+    return `<div class="wrong-item">
+      <div class="wrong-q">${w.question}</div>
+      <div class="wrong-a">✅ 正确答案：<strong style="color:var(--primary-d)">${w.answer}</strong></div>
+      <div class="wrong-a" style="font-size:11px;color:var(--sub);">📝 ${w.explain||''}</div>
+      <div class="wrong-meta">
+        <span class="wrong-tag ${w.subject}">${subj} · 第 ${w.unitId} 单元</span>
+        <button class="wrong-redo" onclick="redoWrong('${w.subject}', ${w.unitId})">🔄 重答</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function redoWrong(subject, unitId) {
+  startQuiz(subject, unitId);
+}
+
+// ===================== 奖励商城 =====================
+function renderReward() {
+  renderTopbar();
+  const sun = getSun();
+  ['balance-num','balance-num-2','balance-num-3'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = sun;
+  });
+  const todayC = getTodayCheckins();
+  const todayDone = TASKS.filter(t => todayC[t.key]).length;
+  const todayEarn = TASKS.filter(t => todayC[t.key]).reduce((s,t)=>s+t.reward, 0);
+  document.getElementById('balance-tip').textContent = `今日已获 ${todayEarn} 阳光（${todayDone}/${TASKS.length} 项）`;
+
+  // 植物 3×2 网格
+  const garden = DB.get('garden', []);
+  const unlockedLevels = garden.length > 0 ? Math.max(1, Math.min(5, Math.ceil(garden.length/2))) : 0;
+  document.getElementById('plant-grid').innerHTML = PLANTS.map(p => {
+    const canBuy = sun >= p.cost;
+    const unlocked = unlockedLevels >= p.level;
+    return `<div class="plant-card ${unlocked?'':'locked'}">
+      ${unlocked?'':`<div class="lock-badge">Lv.${p.level}</div>`}
+      <div class="plant-emoji">${p.emoji}</div>
+      <div class="plant-name">${p.name}</div>
+      <div class="plant-desc">${p.desc}</div>
+      <div class="plant-cost">${p.cost} ☀️</div>
+      ${unlocked
+        ? `<button class="plant-btn" ${canBuy?`onclick="buyPlant('${p.id}')"`:'disabled'}>${canBuy?'种植':'阳光不足'}</button>`
+        : `<button class="plant-btn" disabled>Lv.${p.level} 解锁</button>`
+      }
+    </div>`;
+  }).join('');
+
+  // 实物 4 项
+  document.getElementById('real-list').innerHTML = REALS.map(r => {
+    const canBuy = sun >= r.cost;
+    return `<div class="real-item">
+      <div class="real-emoji">${r.emoji}</div>
+      <div class="real-info">
+        <div class="real-name">${r.name}</div>
+        <div class="real-cost">需要 ${r.cost} 阳光</div>
+      </div>
+      <button class="real-btn" ${canBuy?`onclick="redeem('${r.id}')"`:'disabled'}>${canBuy?'兑换':'不足'}</button>
+    </div>`;
+  }).join('');
+}
+
+function buyPlant(plantId) {
+  const p = PLANTS.find(x=>x.id===plantId);
+  if (!p) return;
+  const sun = getSun();
+  if (sun < p.cost) return;
+  confirmModal('种植确认', `种植 <strong>${p.emoji} ${p.name}</strong>？<br><br>花费 <strong style="color:#FFA940;">${p.cost}</strong> 阳光<br>剩余 <strong style="color:#FFA940;">${sun-p.cost}</strong> 阳光`, () => {
+    addSun(-p.cost);
+    const garden = DB.get('garden', []);
+    garden.push({id: p.id, ts: Date.now()});
+    DB.set('garden', garden);
+    showModal(p.emoji, '种植成功！', `<strong>${p.emoji} ${p.name}</strong> 已加入你的花园！<br><br>${p.desc}<br><br>剩余阳光 <strong style="color:#FFA940;">${getSun()}</strong>`, '#7BC05F');
+    renderReward();
+  });
+}
+
+function redeem(rewardId) {
+  const r = REALS.find(x=>x.id===rewardId);
+  if (!r) return;
+  const sun = getSun();
+  if (sun < r.cost) return;
+  confirmModal('兑换确认', `兑换 <strong>${r.emoji} ${r.name}</strong>？<br><br>扣除 <strong style="color:#FFA940;">${r.cost}</strong> 阳光<br>剩余 <strong style="color:#FFA940;">${sun-r.cost}</strong> 阳光<br><br>兑换后请找爸爸妈妈兑现 🎁`, () => {
+    addSun(-r.cost);
+    const redemptions = DB.get('redemptions', []);
+    redemptions.unshift({ts: Date.now(), id: r.id, name: r.name, cost: r.cost});
+    DB.set('redemptions', redemptions.slice(0, 50));
+    showModal('🎉', '兑换成功！', `<strong>${r.emoji} ${r.name}</strong><br><br>已扣除 ${r.cost} 阳光<br>当前剩余 <strong style="color:#FFA940;">${getSun()}</strong> ☀️<br><br>找爸爸妈妈兑现吧 🎁`, '#7BC05F');
+    renderReward();
+  }, '#FF8C42');
+}
+
+// ===================== 家长模式 =====================
+function renderParent() {
+  renderTopbar();
+  const allCheckins = DB.get('checkins', {});
+  // 全勤天数
+  let totalFull = 0;
+  Object.values(allCheckins).forEach(day => {
+    if (TASKS.every(t => day[t.key])) totalFull++;
+  });
+  // 连续全勤 = getStreak()
+  const streak = getStreak();
+  // 累计阳光 = 当前 + 累计花掉 = getSun + sum of redemptions + sum of buyPlant
+  const spentOnPlants = (DB.get('garden', [])).length * 0; // 简化：不算
+  const spentOnReals = DB.get('redemptions', []).reduce((s,r)=>s+r.cost, 0);
+  const totalEarn = getSun() + spentOnReals; // 近似
+  const plantCount = DB.get('garden', []).length;
+  const signDays = streak; // 连续签到 = 连续全勤
+
+  document.getElementById('parent-stats').innerHTML = `
+    <div class="stats-row-p"><span class="label"><span class="label-icon">👧</span>当前孩子</span><span class="value">Dora</span></div>
+    <div class="stats-row-p"><span class="label"><span class="label-icon">🏡</span>全勤天数</span><span class="value">${totalFull} / 33</span></div>
+    <div class="stats-row-p"><span class="label"><span class="label-icon">🔥</span>连续全勤</span><span class="value">${streak} 天</span></div>
+    <div class="stats-row-p"><span class="label"><span class="label-icon">☀️</span>累计阳光</span><span class="value">${totalEarn}</span></div>
+    <div class="stats-row-p"><span class="label"><span class="label-icon">🌱</span>植物数量</span><span class="value">${plantCount}</span></div>
+    <div class="stats-row-p"><span class="label"><span class="label-icon">🗓</span>连续签到</span><span class="value">${signDays} 天</span></div>
+  `;
+}
+
+function clearAllData() {
+  confirmModal('⚠️ 清空数据', `确定要<strong style="color:#D32F2F;">清空 Dora</strong> 的所有打卡数据吗？<br><br>包括：阳光、打卡记录、种植植物、兑换记录、错题本、作业布置。<br><br>此操作<strong>不可恢复</strong>！`, () => {
+    Object.keys(localStorage).filter(k => k.startsWith('dora_')).forEach(k => localStorage.removeItem(k));
+    showModal('✅','已清空','所有 Dora 的数据已重置。<br>刷新页面后生效。', '#7BC05F');
+    setTimeout(() => location.reload(), 1500);
+  }, '#D32F2F');
+}
+
+// ===================== 任务打卡 =====================
+function toggleTask(taskKey) {
+  const t = TASKS.find(x=>x.key===taskKey);
+  if (!t) return;
+  const dk = todayKey();
+  const all = DB.get('checkins', {});
+  if (!all[dk]) all[dk] = {};
+  const wasDone = !!all[dk][taskKey];
+  all[dk][taskKey] = !wasDone;
+  DB.set('checkins', all);
+
+  if (!wasDone) {
+    addSun(t.reward);
+    const newDone = TASKS.filter(x => all[dk][x.key]).length;
+    if (newDone === TASKS.length) {
+      addSun(15);
+      showModal('🛡️', '今日全勤！',
+        `<strong>🎉 恭喜 Dora ！</strong><br><br>所有作业都完成了！僵尸被挡在门外 🌻<br><br>阳光 +${t.reward}<br>全勤奖励 +15 ☀️<br><br>当前阳光 <strong style="color:#FFA940;">${getSun()}</strong>`,
+        '#7BC05F');
+    } else {
+      const { undone } = getZombiePosition();
+      showModal(t.icon, '已打卡！',
+        `<strong>${t.name}</strong> ✓<br><br>+${t.reward} 阳光<br><br>还有 ${undone} 项未完成`,
+        '#7BC05F');
+    }
+  } else {
+    addSun(-t.reward);
+    const { undone } = getZombiePosition();
+    showModal('⚠️', '已取消',
+      `<strong>${t.name}</strong> 取消打卡<br><br>扣除 ${t.reward} 阳光<br><br>${undone > 0 ? '僵尸又前进了！' : '继续保持！'}`,
+      '#FF8C42');
+  }
+  renderGarden();
+}
+
+// ===================== 弹窗 =====================
+function showModal(icon, title, body, btnColor) {
+  document.getElementById('modal-icon').textContent = icon;
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = body;
+  const btn = document.getElementById('modal-btn');
+  btn.style.background = btnColor || '#7BC05F';
+  btn.textContent = '确定';
+  btn.onclick = closeModal;
+  document.getElementById('modal-mask').classList.add('show');
+}
+function closeModal() { document.getElementById('modal-mask').classList.remove('show'); }
+function confirmModal(title, body, onConfirm, confirmColor) {
+  document.getElementById('modal-icon').textContent = '❓';
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = body;
+  const btn = document.getElementById('modal-btn');
+  btn.style.background = confirmColor || '#7BC05F';
+  btn.textContent = '确认';
+  btn.onclick = () => { closeModal(); onConfirm(); };
+  document.getElementById('modal-mask').classList.add('show');
+}
+
+// ===================== 朗读（Web Speech API）=====================
+function speak(text) {
+  if (!('speechSynthesis' in window)) { showModal('🔊','朗读提示','你的设备不支持朗读功能。<br>请家长帮忙读一读 📖', '#FF8C42'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'zh-CN'; u.rate = 0.85; u.pitch = 1.1;
+  speechSynthesis.speak(u);
+}
+function speakEn(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US'; u.rate = 0.7; u.pitch = 1.0;
+  speechSynthesis.speak(u);
+}
+function speakUnitWords(unitId) {
+  const words = CN_WORDS_FULL[unitId] || [];
+  if (!words.length) return;
+  const text = words.slice(0, 10).map(w => w.c + '，' + w.p).join('。');
+  speak(text);
+}
+
+// ===================== 生字翻卡 =====================
+function flipCard(el, char, py, word) {
+  const wasFlipped = el.classList.contains('flipped');
+  el.classList.toggle('flipped');
+  if (!wasFlipped) speak(char + '，' + word);
+}
+
+// ===================== 闯关测验 =====================
+let quizState = null;
+function shuffleArr(arr) { const a = arr.slice(); for (let i = a.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function genCnQuestions(unitId) {
+  const words = (CN_WORDS_FULL[unitId] || []).slice();
+  if (words.length < 4) return [];
+  const pool = shuffleArr(words);
+  const allPinyin = shuffleArr(words).map(w => w.p);
+  return pool.slice(0, 5).map(w => {
+    const distractors = shuffleArr(allPinyin.filter(p => p !== w.p)).slice(0, 3);
+    const opts = shuffleArr([w.p, ...distractors]);
+    return { type:'cn', question: `「${w.c}」 的拼音是？`, hint:'点击你认为是正确的拼音', options: opts, answer: w.p, explain: `「${w.c}」读作 <strong>${w.p}</strong>，组词：<strong>${w.w}</strong>。` };
+  });
+}
+
+function genMathQuestions(unitId) {
+  const qs = [];
+  const pick = (n) => Math.floor(Math.random()*n)+1;
+  for (let i = 0; i < 5; i++) {
+    let q, ans, explain;
+    if (unitId === 1) {
+      const cm = pick(99)+1;
+      q = `${cm} 厘米 = ? 米（选最接近的）`;
+      ans = (cm/100).toFixed(2);
+      explain = `${cm} 厘米 ÷ 100 = ${ans} 米。<br>1 米 = 100 厘米。`;
+    } else if (unitId === 2) {
+      const a = pick(50)+30, b = pick(40)+5;
+      const op = Math.random()>0.5 ? '+' : '-';
+      const realAns = op==='+' ? a+b : a-b;
+      q = `${a} ${op} ${b} = ?`;
+      ans = String(realAns);
+      explain = `${a} ${op} ${b} = <strong>${realAns}</strong>。<br>竖式从个位算起${op==='+'?', 满 10 进 1':', 不够借 10'}。`;
+    } else if (unitId === 3) {
+      q = '一个角有几个顶点？';
+      ans = '1 个';
+      explain = '角有 <strong>1 个顶点</strong> 和 <strong>2 条边</strong>。';
+    } else if (unitId === 4 || unitId === 6) {
+      const a = unitId===4 ? pick(6) : pick(9);
+      const b = unitId===4 ? pick(6) : pick(9);
+      const realAns = a*b;
+      q = `${a} × ${b} = ?`;
+      ans = String(realAns);
+      explain = `${a} × ${b} = <strong>${realAns}</strong>。`;
+    } else if (unitId === 5) {
+      q = '从前面看一个圆柱，看到的是什么形状？';
+      ans = '圆';
+      explain = '圆柱从前面看是<strong>圆形</strong>，从侧面看是<strong>长方形</strong>。';
+    } else if (unitId === 7) {
+      const h = pick(11), m = [0,15,30,45][pick(4)-1];
+      q = `${h} 时 ${m} 分 = ?`;
+      ans = `${h}:${String(m).padStart(2,'0')}`;
+      explain = `钟面上长针指 ${m} 分、短针过 ${h}，就是 <strong>${ans}</strong>。`;
+    } else {
+      q = '3 件上衣 + 2 条裤子 = ? 种搭配';
+      ans = '6 种';
+      explain = `3 × 2 = <strong>6</strong> 种搭配。<br>每件上衣配 2 条裤子。`;
+    }
+    let distract;
+    if (/^\d+(\.\d+)?$/.test(ans)) {
+      const av = parseFloat(ans);
+      distract = [av+1, av+2, av-1, av-2, av+5].filter(v => v>=0 && String(v)!==ans);
+    } else if (/^\d+:\d+$/.test(ans)) {
+      const [hh,mm] = ans.split(':').map(Number);
+      distract = [`${hh+1}:${String(mm).padStart(2,'0')}`, `${hh}:${String((mm+15)%60).padStart(2,'0')}`, `${hh-1<1?12:hh-1}:${String(mm).padStart(2,'0')}`];
+    } else {
+      distract = ['0 个','2 个','3 个','4 个'];
+    }
+    const opts = shuffleArr([ans, ...distract.slice(0,3)]);
+    qs.push({ type:'math', question: q, hint:'选出你的答案', options: opts, answer: ans, explain: explain });
+  }
+  return qs;
+}
+
+function genEnglishQuestions(unitId) {
+  const u = EN_UNITS.find(x=>x.id===unitId);
+  if (!u || u.words.length < 4) return [];
+  const pool = shuffleArr(u.words);
+  return pool.slice(0, 5).map(w => {
+    const distractors = shuffleArr(u.words.filter(x=>x.en!==w.en)).slice(0,3).map(x=>x.en);
+    const opts = shuffleArr([w.en, ...distractors]);
+    return { type:'en', question: `${w.emoji} 的英文是？`, hint:'选出对应的英文单词', options: opts, answer: w.en, explain: `${w.emoji} <strong>${w.en}</strong> = ${w.zh}` };
+  });
+}
+
+function startQuiz(subject, unitId) {
+  const questions = subject==='cn' ? genCnQuestions(unitId) : subject==='math' ? genMathQuestions(unitId) : genEnglishQuestions(unitId);
+  if (!questions.length) {
+    showModal('⚠️','题目生成失败','本单元生字不足 4 个，暂时无法生成测验。', '#FF8C42');
+    return;
+  }
+  quizState = { subject, unitId, questions, idx: 0, correct: 0, answered: false, combo: 0 };
+  renderQuestion();
+  document.getElementById('quiz-mask').classList.add('show');
+}
+
+function renderQuestion() {
+  if (!quizState) return;
+  const q = quizState.questions[quizState.idx];
+  document.getElementById('quiz-progress').textContent = `第 ${quizState.idx+1} / ${quizState.questions.length} 题`;
+  const dotsHtml = quizState.questions.map((_,i) => {
+    let cls = 'quiz-dot';
+    if (i < quizState.idx) cls += quizState.results && quizState.results[i] ? ' correct' : ' wrong';
+    else if (i === quizState.idx) cls += ' current';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+  document.getElementById('quiz-dots').innerHTML = dotsHtml;
+  document.getElementById('quiz-question').innerHTML = `<div class="qhint">${q.hint}</div>${q.question}`;
+  document.getElementById('quiz-options').innerHTML = q.options.map((opt,i) =>
+    `<div class="quiz-opt" onclick="answerQuiz(${i})">${opt}</div>`
+  ).join('');
+  document.getElementById('quiz-explain').classList.remove('show');
+  document.getElementById('quiz-next').style.display = 'none';
+  document.getElementById('quiz-close').style.display = 'none';
+  quizState.answered = false;
+}
+
+function answerQuiz(optIdx) {
+  if (!quizState || quizState.answered) return;
+  quizState.answered = true;
+  const q = quizState.questions[quizState.idx];
+  const chosen = q.options[optIdx];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.classList.add('disabled'));
+  const isCorrect = (chosen === q.answer);
+  if (isCorrect) {
+    opts[optIdx].classList.add('correct');
+    quizState.correct++;
+    quizState.combo++;
+    addSun(5);
+    if (quizState.combo >= 3) showCombo(`${quizState.combo} 连击！🔥`);
+    if (quizState.combo >= 5) showConfetti();
+  } else {
+    opts[optIdx].classList.add('wrong');
+    opts.forEach(o => { if (o.textContent.trim() === q.answer) o.classList.add('correct'); });
+    quizState.combo = 0;
+    // 收录到错题本
+    addWrongQuestion(quizState.subject, quizState.unitId, q);
+  }
+  if (!quizState.results) quizState.results = [];
+  quizState.results[quizState.idx] = isCorrect;
+  const exp = document.getElementById('quiz-explain');
+  exp.innerHTML = (isCorrect ? '✅ 答对了！+5 ☀️<br>' : '❌ 答错了，已收录到错题本！<br>') + q.explain;
+  exp.classList.add('show');
+  const nextBtn = document.getElementById('quiz-next');
+  nextBtn.style.display = 'block';
+  nextBtn.textContent = quizState.idx === quizState.questions.length-1 ? '查看结果 →' : '下一题 →';
+}
+
+function nextQuestion() {
+  if (!quizState) return;
+  if (quizState.idx < quizState.questions.length-1) {
+    quizState.idx++;
+    renderQuestion();
+  } else {
+    showQuizResult();
+  }
+}
+
+function showQuizResult() {
+  const total = quizState.questions.length;
+  const correct = quizState.correct;
+  const bonus = correct * 5;
+  let icon = '🌟', title = '测验完成！';
+  let msg = '';
+  if (correct === total) { icon = '🏆'; title = '满分通关！'; msg = '太棒了 Dora！所有题都答对！<br>'; }
+  else if (correct >= total-1) { icon = '🥈'; title = '非常棒！'; msg = '就差一点点！再接再厉！<br>'; }
+  else if (correct >= total/2) { icon = '🥉'; title = '不错哦！'; msg = '继续努力，下次全对！<br>'; }
+  else { icon = '🌱'; title = '加油哦！'; msg = '多复习几遍，相信你能行！<br>'; }
+  msg += `<br>答对 <strong style="color:var(--primary);">${correct} / ${total}</strong> 题<br><br>获得 <strong style="color:#FFA940;">+${bonus}</strong> 阳光 ☀️<br><br>当前阳光 <strong style="color:#FFA940;">${getSun()}</strong>`;
+  if (correct === total) {
+    msg += '<br><br>🌻 <strong>解锁奖励：</strong>向日葵种子一颗！';
+    const garden = DB.get('garden', []);
+    garden.push({id:'sunflower', ts: Date.now()});
+    DB.set('garden', garden);
+  }
+  document.getElementById('quiz-progress').textContent = '';
+  document.getElementById('quiz-dots').innerHTML = `<div class="quiz-result-icon">${icon}</div>`;
+  document.getElementById('quiz-question').innerHTML = `<div style="font-size:20px; font-weight:800;">${title}</div>`;
+  document.getElementById('quiz-options').innerHTML = `<div style="font-size:14px; color:var(--sub); line-height:1.6; text-align:center; padding:10px;">${msg}</div>`;
+  document.getElementById('quiz-explain').classList.remove('show');
+  document.getElementById('quiz-next').style.display = 'none';
+  document.getElementById('quiz-close').style.display = 'block';
+  renderTopbar();
+}
+
+function closeQuiz() {
+  document.getElementById('quiz-mask').classList.remove('show');
+  quizState = null;
+}
+
+// ===================== 连击特效 =====================
+function showCombo(text) {
+  const el = document.getElementById('combo-badge');
+  el.textContent = text;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1200);
+}
+function showConfetti() {
+  const colors = ['#FF6B6B','#FFC940','#7BC05F','#4A90E2','#FF8C42'];
+  for (let i = 0; i < 30; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random()*100 + '%';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.animationDelay = Math.random()*0.5 + 's';
+    c.style.animationDuration = (1.5 + Math.random()) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3000);
+  }
+}
+
+// ===================== 初始化 =====================
+migrateCheckins();
+renderGarden();
+</script>
+</body>
+</html>
