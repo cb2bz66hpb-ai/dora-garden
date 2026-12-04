@@ -390,11 +390,12 @@ body { display:flex; flex-direction:column; }
 
     <!-- 5. 英语 -->
     <section id="view-english" class="view">
+      <div id="en-review-hub"></div>
       <div class="garden-card">
-        <div class="garden-title">🅰️ 英语 · 二年级起点</div>
+        <div class="garden-title">🅰️ 英语 · 人教PEP(一起)二上</div>
         <div class="garden-meta">
           <span>🧒 二年级</span>
-          <span>📚 6 个主题</span>
+          <span>📚 5 个单元</span>
           <span>🎯 重点：单词 + 跟读</span>
         </div>
       </div>
@@ -580,24 +581,21 @@ const MATH_UNITS = [
 
 // ===================== 英语 6 主题 =====================
 const EN_UNITS = [
-  {id:1, name:'Unit 1 · 颜色 Colors', desc:'red/yellow/blue/green/orange/black/white/pink/purple/brown',
-   words:[{en:'red',zh:'红色',emoji:'🔴'},{en:'yellow',zh:'黄色',emoji:'🟡'},{en:'blue',zh:'蓝色',emoji:'🔵'},{en:'green',zh:'绿色',emoji:'🟢'},{en:'orange',zh:'橙色',emoji:'🟠'},{en:'black',zh:'黑色',emoji:'⚫'},{en:'white',zh:'白色',emoji:'⚪'},{en:'pink',zh:'粉色',emoji:'🌸'},{en:'purple',zh:'紫色',emoji:'🟣'},{en:'brown',zh:'棕色',emoji:'🟤'}],
-   sentences:['What color is it? It is red.','I like yellow.','Look at the blue sky.']},
-  {id:2, name:'Unit 2 · 动物 Animals', desc:'cat/dog/bird/fish/rabbit/tiger/lion/monkey/duck/elephant',
-   words:[{en:'cat',zh:'小猫',emoji:'🐱'},{en:'dog',zh:'小狗',emoji:'🐶'},{en:'bird',zh:'小鸟',emoji:'🐦'},{en:'fish',zh:'小鱼',emoji:'🐟'},{en:'rabbit',zh:'兔子',emoji:'🐰'},{en:'tiger',zh:'老虎',emoji:'🐯'},{en:'lion',zh:'狮子',emoji:'🦁'},{en:'monkey',zh:'猴子',emoji:'🐵'},{en:'duck',zh:'鸭子',emoji:'🦆'},{en:'elephant',zh:'大象',emoji:'🐘'}],
-   sentences:['I have a cat.','The bird can fly.','I like animals.']},
-  {id:3, name:'Unit 3 · 水果 Fruits', desc:'apple/banana/orange/grape/pear/watermelon/peach/mango/strawberry',
-   words:[{en:'apple',zh:'苹果',emoji:'🍎'},{en:'banana',zh:'香蕉',emoji:'🍌'},{en:'orange',zh:'橙子',emoji:'🍊'},{en:'grape',zh:'葡萄',emoji:'🍇'},{en:'pear',zh:'梨',emoji:'🍐'},{en:'watermelon',zh:'西瓜',emoji:'🍉'},{en:'peach',zh:'桃子',emoji:'🍑'},{en:'mango',zh:'芒果',emoji:'🥭'},{en:'strawberry',zh:'草莓',emoji:'🍓'}],
-   sentences:['I like apples.','An apple a day, keeps the doctor away.','Have some grapes.']},
-  {id:4, name:'Unit 4 · 数字 Numbers', desc:'one/two/three/four/five/six/seven/eight/nine/ten',
+  {id:1, name:'Unit 1 · Fun numbers and letters', desc:'数字 1-10 · 字母 · 句型 What do you see?',
    words:[{en:'one',zh:'一',emoji:'1️⃣'},{en:'two',zh:'二',emoji:'2️⃣'},{en:'three',zh:'三',emoji:'3️⃣'},{en:'four',zh:'四',emoji:'4️⃣'},{en:'five',zh:'五',emoji:'5️⃣'},{en:'six',zh:'六',emoji:'6️⃣'},{en:'seven',zh:'七',emoji:'7️⃣'},{en:'eight',zh:'八',emoji:'8️⃣'},{en:'nine',zh:'九',emoji:'9️⃣'},{en:'ten',zh:'十',emoji:'🔟'}],
-   sentences:['How many apples? One, two, three!','I am seven years old.','Open your book, page ten.']},
-  {id:5, name:'Unit 5 · 礼貌用语 Polite', desc:'hello/thank you/please/sorry/excuse me/goodbye/yes/no',
-   words:[{en:'hello',zh:'你好',emoji:'👋'},{en:'thank you',zh:'谢谢',emoji:'🙏'},{en:'please',zh:'请',emoji:'🤲'},{en:'sorry',zh:'对不起',emoji:'😔'},{en:'excuse me',zh:'打扰一下',emoji:'🤭'},{en:'goodbye',zh:'再见',emoji:'👋'},{en:'yes',zh:'是的',emoji:'👍'},{en:'no',zh:'不是',emoji:'👎'}],
-   sentences:['Hello, I am Dora!','Thank you very much.','You are welcome.']},
-  {id:6, name:'Unit 6 · 家庭 Family', desc:'mom/dad/baby/brother/sister/grandma/grandpa/friend',
-   words:[{en:'mom',zh:'妈妈',emoji:'👩'},{en:'dad',zh:'爸爸',emoji:'👨'},{en:'baby',zh:'宝宝',emoji:'👶'},{en:'brother',zh:'哥哥/弟弟',emoji:'👦'},{en:'sister',zh:'姐姐/妹妹',emoji:'👧'},{en:'grandma',zh:'奶奶/外婆',emoji:'👵'},{en:'grandpa',zh:'爷爷/外公',emoji:'👴'},{en:'friend',zh:'朋友',emoji:'🤝'}],
-   sentences:['I love my family.','This is my mom.','My dad is tall.']},
+   sentences:['What do you see? I see number 5.','I see two bananas.','Let\'s count!']},
+  {id:2, name:'Unit 2 · A great picture', desc:'颜色 red/green/blue... · 句型 This is red.',
+   words:[{en:'red',zh:'红色',emoji:'🔴'},{en:'green',zh:'绿色',emoji:'🟢'},{en:'blue',zh:'蓝色',emoji:'🔵'},{en:'yellow',zh:'黄色',emoji:'🟡'},{en:'orange',zh:'橙色',emoji:'🟠'},{en:'white',zh:'白色',emoji:'⚪'},{en:'brown',zh:'棕色',emoji:'🟤'}],
+   sentences:['This pencil is red.','Let\'s draw a red apple.','This flower is for you.']},
+  {id:3, name:'Unit 3 · Helpful hands', desc:'家务 clean/floor/help · 句型 I can...',
+   words:[{en:'clean',zh:'打扫',emoji:'🧹'},{en:'floor',zh:'地板',emoji:'🧽'},{en:'table',zh:'桌子',emoji:'🪑'},{en:'feed',zh:'喂养',emoji:'🍚'},{en:'help',zh:'帮助',emoji:'🤝'}],
+   sentences:['I can clean the floor.','Can you help at home? Yes, I can.','Let me help you.']},
+  {id:4, name:"Unit 4 · I'm happy!", desc:'情绪 happy/sad/angry... · 句型 I am happy.',
+   words:[{en:'happy',zh:'高兴',emoji:'😊'},{en:'sad',zh:'难过',emoji:'😢'},{en:'angry',zh:'生气',emoji:'😠'},{en:'hungry',zh:'饿',emoji:'🍽️'},{en:'tired',zh:'累',emoji:'😴'}],
+   sentences:['I\'m happy.','How do you feel? I feel tired.','She\'s sad.']},
+  {id:5, name:'Unit 5 · Work time', desc:'玩具 toy/car/doll... · 句型 I have a toy.',
+   words:[{en:'toy',zh:'玩具',emoji:'🧸'},{en:'car',zh:'小汽车',emoji:'🚗'},{en:'doll',zh:'玩偶',emoji:'🪆'},{en:'ball',zh:'球',emoji:'⚽'},{en:'boat',zh:'小船',emoji:'⛵'}],
+   sentences:['I have a toy.','I have a car. It\'s red.','I/You have, He/She has.']},
 ];
 
 // ===================== 期末复习题库（二上人教版）=====================
@@ -664,6 +662,75 @@ const FINAL_MATH_BANK = [
   // 观察物体/搭配
   {q:'3 件上衣配 2 条裤子，有几种搭配？', opts:['6 种','5 种','3 种','2 种'], a:0, ex:'3 × 2 = <strong>6 种</strong>搭配。'},
   {q:'用 1、2、3 能组成几个不同的两位数？', opts:['6 个','3 个','9 个','2 个'], a:0, ex:'12、13、21、23、31、32，共 <strong>6 个</strong>。'},
+];
+
+// ===================== 英语复习题库（人教PEP一起2024版 二上）=====================
+
+// 英语期末综合卷（涵盖5单元 32词 + 句型）
+const FINAL_EN_BANK = [
+  // Unit1 数字
+  {q:'"three" 是数字几？', opts:['3','2','4','5'], a:0, ex:'three = <strong>3</strong>。one1 two2 three3 four4 five5…'},
+  {q:'"八" 的英文是？', opts:['eight','seven','nine','six'], a:0, ex:'八 = <strong>eight</strong>；七是 seven，九是 nine。'},
+  {q:'"ten" 是数字几？', opts:['10','9','2','12'], a:0, ex:'ten = <strong>10</strong>。'},
+  {q:'—What do you see? —I ___ number 5.', opts:['see','look','am','are'], a:0, ex:'—你看到了什么？—我<strong>看见</strong>数字5。用 see。'},
+  {q:'two ___ （两本书，book要怎么变？）', opts:['books','book','bookes','bookis'], a:0, ex:'数量大于1，名词要加 <strong>s</strong>：two books。'},
+  // Unit2 颜色
+  {q:'"red" 是什么颜色？', opts:['红色','蓝色','绿色','黄色'], a:0, ex:'red = <strong>红色</strong>。'},
+  {q:'"黄色" 的英文是？', opts:['yellow','green','blue','brown'], a:0, ex:'黄色 = <strong>yellow</strong>。'},
+  {q:'"brown" 是什么颜色？', opts:['棕色','橙色','白色','黑色'], a:0, ex:'brown = <strong>棕色</strong>。'},
+  {q:'The apple is ___.（苹果是红色的）', opts:['red','a red','reds','the red'], a:0, ex:'This/The + 物品 + is + <strong>颜色</strong>。颜色词前不加 a。'},
+  {q:'Let\'s ___ a red apple.（我们画个红苹果吧）', opts:['draw','draws','drawing','to draw'], a:0, ex:'Let\'s 后面接<strong>动词原形</strong>：Let\'s draw。'},
+  {q:'I like ___.（我喜欢书）', opts:['books','book','a book','bookes'], a:0, ex:'like 后面可数名词要用<strong>复数</strong>：I like books.'},
+  // Unit3 家务
+  {q:'"clean" 是什么意思？', opts:['打扫','帮助','喂养','玩耍'], a:0, ex:'clean = <strong>打扫</strong>；clean the floor 扫地。'},
+  {q:'"floor" 是什么意思？', opts:['地面','桌子','窗户','床'], a:0, ex:'floor = <strong>地板/地面</strong>。'},
+  {q:'feed the dog 的意思是？', opts:['喂狗','遛狗','扫地','帮妈妈'], a:0, ex:'feed = 喂养，feed the dog = <strong>喂狗</strong>。'},
+  {q:'I ___ clean the floor.（我能扫地）', opts:['can','am','do','is'], a:0, ex:'表达"能做某事"用 <strong>I can + 动词原形</strong>。'},
+  {q:'—Can you help? —Yes, I ___.', opts:['can','can\'t','am','do'], a:0, ex:'肯定回答：Yes, I <strong>can</strong>. 否定：No, I can\'t.'},
+  // Unit4 情绪
+  {q:'"happy" 是什么意思？', opts:['高兴的','难过的','生气的','累的'], a:0, ex:'happy = <strong>高兴的</strong>。'},
+  {q:'"难过的" 英文是？', opts:['sad','happy','angry','tired'], a:0, ex:'难过 = <strong>sad</strong>；生气 angry；累 tired。'},
+  {q:'"hungry" 是什么意思？', opts:['饿的','渴的','困的','冷的'], a:0, ex:'hungry = <strong>饿的</strong>。'},
+  {q:'I ___ happy.（我很开心）', opts:['am','is','are','be'], a:0, ex:'主语 I 搭配 <strong>am</strong>：I am happy (I\'m happy).'},
+  {q:'She ___ sad.（她很难过）', opts:['is','am','are','be'], a:0, ex:'主语 She/He/It 搭配 <strong>is</strong>。'},
+  // Unit5 玩具
+  {q:'"toy" 是什么意思？', opts:['玩具','汽车','球','玩偶'], a:0, ex:'toy = <strong>玩具</strong>。'},
+  {q:'"小汽车" 的英文是？', opts:['car','doll','ball','boat'], a:0, ex:'小汽车 = <strong>car</strong>；玩偶 doll；球 ball；小船 boat。'},
+  {q:'"boat" 是什么意思？', opts:['小船','小汽车','球','玩具'], a:0, ex:'boat = <strong>小船</strong>。'},
+  {q:'I ___ a toy.（我有一个玩具）', opts:['have','has','am','is'], a:0, ex:'I/You 用 <strong>have</strong>；He/She 用 has。'},
+];
+
+// 英语易错题专项（高频坑）
+const TRICKY_EN_BANK = [
+  {q:'"letter" 和 "number"，字母是？', opts:['letter','number','word','book'], a:0, ex:'letter = <strong>字母</strong>（A、B、C）；number = 数字（1、2、3）。'},
+  {q:'I see two ___.（我看到两只猫）', opts:['cats','cat','cates','cat\'s'], a:0, ex:'two 后面名词加 <strong>s</strong>：two cats。'},
+  {q:'an apple 还是 a apple？', opts:['an apple','a apple','an apples','a apples'], a:0, ex:'apple 以元音音素开头，用 <strong>an</strong>；辅音开头用 a（a book）。'},
+  {q:'Let\'s ___!（我们一起数数吧）', opts:['count','counts','counting','to count'], a:0, ex:'Let\'s 后面永远接<strong>动词原形</strong>，不加 s、不加 to。'},
+  {q:'can 后面动词要怎么处理？', opts:['用动词原形','加s','加ing','用过去式'], a:0, ex:'can 后面接<strong>动词原形</strong>：I can clean. ❌ I can cleans.'},
+  {q:'I ___ happy. He ___ sad.', opts:['am / is','is / am','are / is','am / are'], a:0, ex:'我用 <strong>am</strong>，他/她用 <strong>is</strong>，我们/他们用 are。'},
+  {q:'"I can\'t" 是什么意思？', opts:['我不能','我能','我是','我不是'], a:0, ex:'can\'t = can not = <strong>不能/不会</strong>。'},
+  {q:'"I don\'t like apples." 的意思是？', opts:['我不喜欢苹果','我喜欢苹果','我 likes 苹果','我要苹果'], a:0, ex:'don\'t = do not，表示<strong>否定</strong>：我不喜欢苹果。'},
+  {q:'"green" + "yellow" 混在一起是什么色（常识）？', opts:['但英文 green 是绿色','green 是黄色','yellow 是绿色','都是红色'], a:0, ex:'green = <strong>绿色</strong>，yellow = <strong>黄色</strong>，别记反啦！'},
+  {q:'—How do you feel? —___', opts:['I\'m happy.','I\'m ten.','It\'s red.','I see a cat.'], a:0, ex:'How do you feel? 问<strong>感受</strong>，回答情绪：I\'m happy/sad/tired.'},
+  {q:'"help my mum" 的意思是？', opts:['帮助妈妈','帮助爸爸','喂狗','扫地'], a:0, ex:'help = 帮助，mum = 妈妈，help my mum = <strong>帮助妈妈</strong>。'},
+  {q:'I have a ___.（我有一辆小汽车）', opts:['car','cars','a car','car\'s'], a:0, ex:'a 后面接<strong>单数</strong>：a car。'},
+];
+
+// 英语速记卡（考前快速过）
+const FLASH_EN = [
+  {front:'Unit 1 · 数字 1-10', back:'one 一 · two 二 · three 三<br>four 四 · five 五 · six 六<br>seven 七 · eight 八 · nine 九 · ten 十'},
+  {front:'Unit 1 · 核心句型', back:'—What do you see?<br>—I see number 5.<br>I see two bananas.<br>Let\'s count!'},
+  {front:'Unit 2 · 颜色 7 词', back:'red 红 · green 绿 · blue 蓝<br>yellow 黄 · orange 橙<br>white 白 · brown 棕'},
+  {front:'Unit 2 · 核心句型', back:'This pencil is red.<br>This flower is for you.<br>Let\'s draw a red apple.<br>I like colours.'},
+  {front:'Unit 3 · 家务 5 词', back:'clean 打扫 · floor 地板<br>table 桌子 · feed 喂养<br>help 帮助'},
+  {front:'Unit 3 · 核心句型', back:'I can clean the floor.<br>Can you help at home?<br>—Yes, I can. / No, I can\'t.<br>Let me help you.'},
+  {front:'Unit 4 · 情绪 5 词', back:'happy 高兴 · sad 难过<br>angry 生气 · hungry 饿<br>tired 累'},
+  {front:'Unit 4 · 核心句型', back:'I\'m happy. / She\'s sad.<br>How do you feel?<br>I feel tired.<br>我用am，他/她用is'},
+  {front:'Unit 5 · 玩具 5 词', back:'toy 玩具 · car 小汽车<br>doll 玩偶 · ball 球<br>boat 小船'},
+  {front:'Unit 5 · 核心句型', back:'I have a toy.<br>I have a car. It\'s red.<br>I/You 用 have，He/She 用 has'},
+  {front:'必记语法 1 · can', back:'can + <strong>动词原形</strong><br>I can clean. ✅<br>I can cleans. ❌<br>疑问：Can you...? Yes, I can.'},
+  {front:'必记语法 2 · be动词', back:'I → <strong>am</strong><br>He / She / It → <strong>is</strong><br>We / You / They → <strong>are</strong>'},
+  {front:'易错提醒', back:'two books（复数加s）<br>an apple（元音用an）<br>Let\'s draw（原形）<br>letter字母 ≠ number数字'},
 ];
 
 // 易错题专项题库（二年级期末高频易错点）
@@ -947,6 +1014,7 @@ function renderMath() {
 // ===================== 英语 =====================
 function renderEnglish() {
   renderTopbar();
+  document.getElementById('en-review-hub').innerHTML = renderReviewHub('en');
   document.getElementById('english-units').innerHTML = EN_UNITS.map(u => `
     <div class="unit-card">
       <div class="unit-title">🅰️ ${u.name}</div>
@@ -1334,7 +1402,13 @@ function genEnglishQuestions(unitId) {
   return pool.slice(0, 5).map(w => {
     const distractors = shuffleArr(u.words.filter(x=>x.en!==w.en)).slice(0,3).map(x=>x.en);
     const opts = shuffleArr([w.en, ...distractors]);
-    return { type:'en', question: `${w.emoji} 的英文是？`, hint:'选出对应的英文单词', options: opts, answer: w.en, explain: `${w.emoji} <strong>${w.en}</strong> = ${w.zh}` };
+    // 两种题型交替：中文→英文 / 英文→中文
+    const toCn = Math.random() > 0.5;
+    if (toCn) {
+      const zhDistract = shuffleArr(u.words.filter(x=>x.zh!==w.zh)).slice(0,3).map(x=>x.zh);
+      return { type:'en', question: `<strong>${w.en}</strong> 是什么意思？`, hint:'选出正确的中文意思', options: shuffleArr([w.zh, ...zhDistract]), answer: w.zh, explain: `<strong>${w.en}</strong> = ${w.zh} ${w.emoji}` };
+    }
+    return { type:'en', question: `「${w.zh}」${w.emoji} 的英文是？`, hint:'选出对应的英文单词', options: opts, answer: w.en, explain: `${w.emoji} <strong>${w.en}</strong> = ${w.zh}` };
   });
 }
 
@@ -1451,13 +1525,13 @@ let flashState = null; // {cards, idx, flipped}
 // 渲染复习模式入口（语文/数学共用）
 function renderReviewHub(subject) {
   const isCn = subject === 'cn';
-  const label = isCn ? '语文' : '数学';
+  const label = subject === 'cn' ? '语文' : subject === 'en' ? '英语' : '数学';
   return `<div class="review-hub">
     <div class="review-hub-title">🔥 ${label}期末复习冲刺</div>
     <div class="review-hub-sub">二年级上册 · 人教版 · 4 种复习方式任你选</div>
     <div class="review-modes">
-      <div class="review-mode unit" onclick="switchNav('${isCn?'chinese':'math'}');document.getElementById('${isCn?'chinese':'math'}-units').scrollIntoView({behavior:'smooth'})">
-        <div class="rm-icon">📖</div><div class="rm-name">单元闯关</div><div class="rm-desc">8 单元逐个练</div>
+      <div class="review-mode unit" onclick="document.getElementById('${subject==='cn'?'chinese':subject==='en'?'english':'math'}-units').scrollIntoView({behavior:'smooth'})">
+        <div class="rm-icon">📖</div><div class="rm-name">单元闯关</div><div class="rm-desc">${subject==='en'?'5 单元逐个练':'8 单元逐个练'}</div>
       </div>
       <div class="review-mode flash" onclick="startFlash('${subject}')">
         <div class="rm-icon">🃏</div><div class="rm-name">速记卡</div><div class="rm-desc">考前快速过</div>
@@ -1483,7 +1557,7 @@ function pickBankQuestions(bank, n) {
 
 // 期末模拟卷
 function startFinalExam(subject) {
-  const bank = subject === 'cn' ? FINAL_CN_BANK : FINAL_MATH_BANK;
+  const bank = subject === 'cn' ? FINAL_CN_BANK : subject === 'en' ? FINAL_EN_BANK : FINAL_MATH_BANK;
   const questions = pickBankQuestions(bank, 10);
   if (!questions.length) { showModal('⚠️','题库为空','暂时无法生成试卷。','#FF8C42'); return; }
   quizState = { subject, unitId:0, mode:'final', questions, idx:0, correct:0, answered:false, combo:0 };
@@ -1493,7 +1567,7 @@ function startFinalExam(subject) {
 
 // 易错题专项
 function startTricky(subject) {
-  const bank = subject === 'cn' ? TRICKY_CN_BANK : TRICKY_MATH_BANK;
+  const bank = subject === 'cn' ? TRICKY_CN_BANK : subject === 'en' ? TRICKY_EN_BANK : TRICKY_MATH_BANK;
   const questions = pickBankQuestions(bank, 10);
   if (!questions.length) { showModal('⚠️','题库为空','暂时无法生成练习。','#FF8C42'); return; }
   quizState = { subject, unitId:0, mode:'tricky', questions, idx:0, correct:0, answered:false, combo:0 };
@@ -1503,7 +1577,7 @@ function startTricky(subject) {
 
 // 速记卡
 function startFlash(subject) {
-  const cards = subject === 'cn' ? FLASH_CN : FLASH_MATH;
+  const cards = subject === 'cn' ? FLASH_CN : subject === 'en' ? FLASH_EN : FLASH_MATH;
   flashState = { cards, idx:0, flipped:false, subject };
   document.getElementById('flash-mask').classList.add('show');
   renderFlashCard();
