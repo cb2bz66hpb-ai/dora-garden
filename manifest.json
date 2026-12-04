@@ -1,7 +1,7 @@
 {
   "name": "Dora 学习花园",
   "short_name": "Dora花园",
-  "description": "Dora 一升二暑假打卡 · 人教版二年级 · 植物大战僵尸主题",
+  "description": "Dora 二年级上册期末复习 · 人教版语数英 · 学习花园",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
