@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#95D178">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
-<title>Dora 学习花园 · 一升二暑假打卡</title>
+<title>Dora 学习花园 · 二年级上册期末复习</title>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 :root {
@@ -228,6 +228,32 @@ body { display:flex; flex-direction:column; }
 .tip-card-parent { background:#FFF8E1; border-left:4px solid var(--gold); border-radius:8px; padding:14px; margin-bottom:12px; font-size:13px; color:#5C3A00; line-height:1.7; }
 .clear-btn { width:100%; padding:14px; background:linear-gradient(135deg,#FFE0E0,#FFCDD2); color:#D32F2F; border:2px solid #FFCDD2; border-radius:12px; font-size:14px; font-weight:700; cursor:pointer; }
 .clear-btn:active { background:#FFCDD2; }
+/* ============ 期末复习冲刺区 ============ */
+.review-hub { background:linear-gradient(135deg,#FFF9E6,#FFF3CC); border:2px dashed #FFC940; border-radius:14px; padding:12px; margin-bottom:12px; }
+.review-hub-title { font-size:14px; font-weight:800; color:#B8860B; margin-bottom:4px; display:flex; align-items:center; gap:6px; }
+.review-hub-sub { font-size:11px; color:#A68A4A; margin-bottom:10px; }
+.review-modes { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.review-mode { background:#fff; border-radius:12px; padding:12px 8px; text-align:center; cursor:pointer; border:2px solid #FFE082; transition:transform 0.1s; min-height:74px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.review-mode:active { transform:scale(0.95); }
+.review-mode .rm-icon { font-size:26px; line-height:1; margin-bottom:5px; }
+.review-mode .rm-name { font-size:12px; font-weight:800; color:#5C3A00; }
+.review-mode .rm-desc { font-size:10px; color:#A68A4A; margin-top:3px; }
+.review-mode.final { border-color:#FFB74D; }
+.review-mode.tricky { border-color:#FF8A80; }
+.review-mode.flash { border-color:#81D4FA; }
+.review-mode.unit { border-color:#A5D6A7; background:#F1F8E9; }
+
+/* 速记卡弹窗 */
+.flash-card { width:100%; min-height:150px; perspective:800px; cursor:pointer; margin:10px 0; }
+.flash-inner { position:relative; width:100%; min-height:150px; transition:transform 0.5s; transform-style:preserve-3d; }
+.flash-card.flipped .flash-inner { transform:rotateY(180deg); }
+.flash-face { position:absolute; width:100%; min-height:150px; backface-visibility:hidden; border-radius:14px; padding:18px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:17px; font-weight:700; line-height:1.7; }
+.flash-front { background:linear-gradient(135deg,#E3F2FD,#BBDEFB); color:#0D47A1; }
+.flash-back { background:linear-gradient(135deg,#FFF3E0,#FFE0B2); color:#5C3A00; transform:rotateY(180deg); font-size:14px; }
+.flash-nav { display:flex; gap:8px; margin-top:10px; }
+.flash-nav button { flex:1; padding:10px; border:none; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; background:#7BC05F; color:#fff; }
+.flash-nav button:disabled { background:#C0C4CC; }
+.flash-hint { text-align:center; font-size:11px; color:var(--sub); margin-top:8px; }
 </style>
 </head>
 <body>
@@ -296,11 +322,11 @@ body { display:flex; flex-direction:column; }
     <!-- 1. 学习花园 -->
     <section id="view-garden" class="view active">
       <div class="garden-card">
-        <div class="garden-title">📚 一升二暑假打卡</div>
+        <div class="garden-title">📚 二年级上册 · 期末复习打卡</div>
         <div class="garden-meta">
-          <span>📅 7.27 - 8.28</span>
+          <span>📅 期末冲刺阶段</span>
           <span>👦 人教版二年级上册</span>
-          <span>⏱ 共33天</span>
+          <span>🎯 复习迎考</span>
         </div>
         <div class="garden-tags">
           <span class="garden-tag">📝 语文·生字</span>
@@ -336,6 +362,7 @@ body { display:flex; flex-direction:column; }
 
     <!-- 3. 语文 -->
     <section id="view-chinese" class="view">
+      <div id="cn-review-hub"></div>
       <div class="garden-card">
         <div class="garden-title">📖 语文 · 人教版二年级上册</div>
         <div class="garden-meta">
@@ -349,6 +376,7 @@ body { display:flex; flex-direction:column; }
 
     <!-- 4. 数学 -->
     <section id="view-math" class="view">
+      <div id="math-review-hub"></div>
       <div class="garden-card">
         <div class="garden-title">🔢 数学 · 人教版二年级上册</div>
         <div class="garden-meta">
@@ -436,6 +464,25 @@ body { display:flex; flex-direction:column; }
 </div>
 
 <!-- ============ 闯关测验弹窗 ============ -->
+<!-- 速记卡弹窗 -->
+<div class="modal-mask" id="flash-mask">
+  <div class="modal" style="max-width:340px;">
+    <div class="quiz-progress" id="flash-progress">第 1 / 12 张</div>
+    <div class="flash-card" id="flash-card" onclick="flipFlash()">
+      <div class="flash-inner">
+        <div class="flash-face flash-front" id="flash-front"></div>
+        <div class="flash-face flash-back" id="flash-back"></div>
+      </div>
+    </div>
+    <div class="flash-hint">👆 点击卡片翻面看答案</div>
+    <div class="flash-nav">
+      <button id="flash-prev" onclick="flashStep(-1)">← 上一张</button>
+      <button id="flash-next" onclick="flashStep(1)">下一张 →</button>
+    </div>
+    <button class="modal-btn" style="margin-top:8px;background:#95D178;" onclick="closeFlash()">关闭</button>
+  </div>
+</div>
+
 <div class="modal-mask" id="quiz-mask">
   <div class="modal" id="quiz-modal" style="max-width:340px;">
     <div class="quiz-progress" id="quiz-progress">第 1 / 5 题</div>
@@ -551,6 +598,134 @@ const EN_UNITS = [
   {id:6, name:'Unit 6 · 家庭 Family', desc:'mom/dad/baby/brother/sister/grandma/grandpa/friend',
    words:[{en:'mom',zh:'妈妈',emoji:'👩'},{en:'dad',zh:'爸爸',emoji:'👨'},{en:'baby',zh:'宝宝',emoji:'👶'},{en:'brother',zh:'哥哥/弟弟',emoji:'👦'},{en:'sister',zh:'姐姐/妹妹',emoji:'👧'},{en:'grandma',zh:'奶奶/外婆',emoji:'👵'},{en:'grandpa',zh:'爷爷/外公',emoji:'👴'},{en:'friend',zh:'朋友',emoji:'🤝'}],
    sentences:['I love my family.','This is my mom.','My dad is tall.']},
+];
+
+// ===================== 期末复习题库（二上人教版）=====================
+
+// 语文期末综合卷题库（涵盖全册重点）
+const FINAL_CN_BANK = [
+  // 拼音/多音字
+  {q:'「长」在「长江」中读什么？', opts:['cháng','zhǎng','chán','zhàng'], a:0, ex:'长江的「长」读 <strong>cháng</strong>；「长大」读 zhǎng。'},
+  {q:'「乐」在「快乐」中读什么？', opts:['lè','yuè','luò','yào'], a:0, ex:'快乐的「乐」读 <strong>lè</strong>；「音乐」读 yuè。'},
+  {q:'「觉」在「睡觉」中读什么？', opts:['jiào','jué','jiǎo','xué'], a:0, ex:'睡觉的「觉」读 <strong>jiào</strong>；「觉得」读 jué。'},
+  {q:'「种」在「种子」中读什么？', opts:['zhǒng','zhòng','zhōng','chóng'], a:0, ex:'种子的「种」读 <strong>zhǒng</strong>；「种树」读 zhòng。'},
+  // 古诗填空
+  {q:'「白日依山尽」的下一句是？', opts:['黄河入海流','更上一层楼','疑是银河落九天','遥看瀑布挂前川'], a:0, ex:'《登鹳雀楼》：白日依山尽，<strong>黄河入海流</strong>。'},
+  {q:'「欲穷千里目」的下一句是？', opts:['更上一层楼','黄河入海流','不及汪伦送我情','手可摘星辰'], a:0, ex:'欲穷千里目，<strong>更上一层楼</strong>。'},
+  {q:'「飞流直下三千尺」的下一句是？', opts:['疑是银河落九天','遥看瀑布挂前川','日照香炉生紫烟','更上一层楼'], a:0, ex:'《望庐山瀑布》：飞流直下三千尺，<strong>疑是银河落九天</strong>。'},
+  {q:'「不敢高声语」的下一句是？', opts:['恐惊天上人','手可摘星辰','危楼高百尺','星星眨眼睛'], a:0, ex:'《夜宿山寺》：不敢高声语，<strong>恐惊天上人</strong>。'},
+  {q:'「天苍苍，野茫茫」的下一句是？', opts:['风吹草低见牛羊','笼盖四野','阴山下','牛羊满山坡'], a:0, ex:'《敕勒歌》：天苍苍，野茫茫，<strong>风吹草低见牛羊</strong>。'},
+  // 反义词
+  {q:'「寒冷」的反义词是？', opts:['温暖','冰凉','凉爽','严寒'], a:0, ex:'寒冷 ↔ <strong>温暖</strong>。'},
+  {q:'「仔细」的反义词是？', opts:['马虎','认真','细心','详细'], a:0, ex:'仔细 ↔ <strong>马虎</strong>。'},
+  {q:'「高兴」的反义词是？', opts:['难过','开心','快乐','欢喜'], a:0, ex:'高兴 ↔ <strong>难过</strong>。'},
+  {q:'「黑暗」的反义词是？', opts:['光明','漆黑','夜晚','阴暗'], a:0, ex:'黑暗 ↔ <strong>光明</strong>。'},
+  // 量词
+  {q:'一（　）海鸥，正确的量词是？', opts:['只','条','个','头'], a:0, ex:'一<strong>只</strong>海鸥。数量词要搭配对哦！'},
+  {q:'一（　）帆船，正确的量词是？', opts:['条','只','个','片'], a:0, ex:'一<strong>条</strong>帆船。'},
+  {q:'一（　）石桥，正确的量词是？', opts:['座','个','条','只'], a:0, ex:'一<strong>座</strong>石桥。'},
+  // 课文内容
+  {q:'《坐井观天》里，小鸟认为天有多大？', opts:['无边无际','井口那么大','房子那么大','一片天'], a:0, ex:'小鸟说天<strong>无边无际</strong>，大得很呢！青蛙才看到井口那么大。'},
+  {q:'《植物妈妈有办法》中，蒲公英靠什么传播种子？', opts:['风','水','动物','太阳'], a:0, ex:'蒲公英妈妈准备了降落伞，靠<strong>风</strong>传播种子。'},
+  {q:'《我是什么》中的「我」是什么？', opts:['水','云','雨','风'], a:0, ex:'「我」会变成汽、云、雨、冰雹、雪——「我」就是<strong>水</strong>。'},
+  {q:'《曹冲称象》中，曹冲用什么代替大象称重？', opts:['石头','木头','船','沙子'], a:0, ex:'曹冲先把象赶上船画线，再装<strong>石头</strong>到画线处，称石头就行。'},
+  // 字词
+  {q:'「睛」的部首是？', opts:['目','青','米','月'], a:0, ex:'「睛」是<strong>目字旁</strong>，和眼睛有关。'},
+  {q:'「朋」字是由哪两个相同的字组成？', opts:['月','日','木','人'], a:0, ex:'「朋」= 月 + 月，两个<strong>月</strong>并排。'},
+  {q:'下列哪个词写对了？', opts:['已经','己经','以经','巳经'], a:0, ex:'正确写法是<strong>已经</strong>。「己」和「已」很像，要注意！'},
+];
+
+// 数学期末综合卷题库（涵盖全册重点）
+const FINAL_MATH_BANK = [
+  // 长度单位
+  {q:'1 米 = （　）厘米', opts:['100','10','1000','50'], a:0, ex:'<strong>1 米 = 100 厘米</strong>。'},
+  {q:'一支铅笔长约 18（　）', opts:['厘米','米','分米','千米'], a:0, ex:'铅笔长约 18 <strong>厘米</strong>。'},
+  {q:'教室的门高约 2（　）', opts:['米','厘米','毫米','分米'], a:0, ex:'门高约 2 <strong>米</strong>。'},
+  // 100以内加减
+  {q:'48 + 27 = ?', opts:['75','65','77','85'], a:0, ex:'48+27，个位 8+7=15 进 1，十位 4+2+1=7，得 <strong>75</strong>。'},
+  {q:'72 - 38 = ?', opts:['34','44','36','42'], a:0, ex:'72-38，个位不够减向十位借 1，12-8=4，6-3=3，得 <strong>34</strong>。'},
+  {q:'56 + 9 = ?', opts:['65','55','66','75'], a:0, ex:'56+9 = <strong>65</strong>。个位 6+9=15 进 1。'},
+  {q:'90 - 45 = ?', opts:['45','55','35','50'], a:0, ex:'90-45 = <strong>45</strong>。'},
+  // 表内乘法
+  {q:'7 × 8 = ?', opts:['56','54','63','48'], a:0, ex:'七八<strong>五十六</strong>。'},
+  {q:'9 × 6 = ?', opts:['54','56','63','45'], a:0, ex:'六九<strong>五十四</strong>。'},
+  {q:'5 × 5 = ?', opts:['25','20','30','15'], a:0, ex:'五五<strong>二十五</strong>。'},
+  {q:'4 × 9 = ?', opts:['36','32','40','27'], a:0, ex:'四九<strong>三十六</strong>。'},
+  {q:'3 × 7 = ?', opts:['21','24','18','28'], a:0, ex:'三七<strong>二十一</strong>。'},
+  {q:'6 × 6 = ?', opts:['36','30','42','24'], a:0, ex:'六六<strong>三十六</strong>。'},
+  // 角
+  {q:'一个角有几个顶点？', opts:['1 个','2 个','3 个','4 个'], a:0, ex:'角有 <strong>1 个顶点</strong>和 2 条边。'},
+  {q:'比直角小的角叫什么角？', opts:['锐角','钝角','直角','平角'], a:0, ex:'比直角小的是<strong>锐角</strong>，比直角大的是钝角。'},
+  {q:'角的大小和什么有关？', opts:['两边张开的大小','边的长短','角的颜色','纸的大小'], a:0, ex:'角的大小只和<strong>两边张开的大小</strong>有关，和边的长短无关。'},
+  // 认识时间
+  {q:'1 时 = （　）分', opts:['60','100','30','24'], a:0, ex:'<strong>1 时 = 60 分</strong>。'},
+  {q:'分针走一大格是（　）分', opts:['5','1','10','60'], a:0, ex:'钟面上有 12 个大格，分针走一大格是<strong>5 分钟</strong>。'},
+  {q:'8 时 30 分也可以说成？', opts:['8 点半','8 点 3 分','3 点 8 分','9 点半'], a:0, ex:'8 时 30 分 = <strong>8 点半</strong>。'},
+  // 观察物体/搭配
+  {q:'3 件上衣配 2 条裤子，有几种搭配？', opts:['6 种','5 种','3 种','2 种'], a:0, ex:'3 × 2 = <strong>6 种</strong>搭配。'},
+  {q:'用 1、2、3 能组成几个不同的两位数？', opts:['6 个','3 个','9 个','2 个'], a:0, ex:'12、13、21、23、31、32，共 <strong>6 个</strong>。'},
+];
+
+// 易错题专项题库（二年级期末高频易错点）
+const TRICKY_CN_BANK = [
+  {q:'「己」和「已」，「自（　）」应填哪个？', opts:['己','已','巳','几'], a:0, ex:'<strong>自己</strong>。「己」字开口，「已」字半封口。'},
+  {q:'「喝」和「渴」，「口（　）」应填哪个？', opts:['渴','喝','揭','喝'], a:0, ex:'<strong>口渴</strong>要喝水——「渴」是三点水，「喝」是口字旁。'},
+  {q:'「在」和「再」，「我（　）见」应填哪个？', opts:['再','在','载','在'], a:0, ex:'<strong>再见</strong>。「再」表示又一次，「在」表示正在。'},
+  {q:'「晴」「睛」「清」，「眼（　）」应填哪个？', opts:['睛','晴','清','情'], a:0, ex:'<strong>眼睛</strong>——目字旁和眼睛有关；日字旁是晴天，三点水是清水。'},
+  {q:'「着」在「看着」中读什么？', opts:['zhe','zháo','zhāo','zhuó'], a:0, ex:'看着读 <strong>zhe</strong>（轻声）；「着火」读 zháo。'},
+  {q:'「发」在「头发」中读什么？', opts:['fà','fā','fá','fā'], a:0, ex:'头发读 <strong>fà</strong>；「发现」读 fā。'},
+  {q:'「得意」的「得」读什么？', opts:['dé','de','děi','dē'], a:0, ex:'得意读 <strong>dé</strong>；「跑得快」读 de；「得注意」读 děi。'},
+  {q:'「一（　）大树」应填哪个量词？', opts:['棵','颗','根','个'], a:0, ex:'一<strong>棵</strong>大树。棵用于植物，颗用于珠子、星星。'},
+  {q:'「一（　）星星」应填哪个量词？', opts:['颗','棵','个','只'], a:0, ex:'一<strong>颗</strong>星星。'},
+  {q:'「保护」的近义词是？', opts:['爱护','破坏','伤害','欺负'], a:0, ex:'保护 ↔ <strong>爱护</strong>。'},
+  {q:'「马虎」的反义词是？', opts:['仔细','粗心','随便','大意'], a:0, ex:'马虎 ↔ <strong>仔细</strong>。'},
+  {q:'「有名」的近义词是？', opts:['著名','无名','普通','平凡'], a:0, ex:'有名 ↔ <strong>著名</strong>。'},
+];
+
+const TRICKY_MATH_BANK = [
+  {q:'1 米 - 30 厘米 = （　）厘米', opts:['70','69','170','30'], a:0, ex:'先把 1 米换成 100 厘米，100-30 = <strong>70 厘米</strong>。'},
+  {q:'28 + 47 = ?（进位加）', opts:['75','65','77','85'], a:0, ex:'个位 8+7=15 进 1，十位 2+4+1=7，得 <strong>75</strong>。'},
+  {q:'61 - 26 = ?（退位减）', opts:['35','45','37','25'], a:0, ex:'个位 1 不够减 6，借 1 得 11-6=5，十位 5-2=3，得 <strong>35</strong>。'},
+  {q:'计算 8+7×2 时，应先算什么？', opts:['7×2','8+7','从左到右','随便'], a:0, ex:'有乘法要先算乘法：7×2=14，再 8+14=22。（拓展题）'},
+  {q:'7×8 和 8×7 的得数一样吗？', opts:['一样，都是56','不一样','一样，都是54','无法确定'], a:0, ex:'乘法交换律：7×8 = 8×7 = <strong>56</strong>，口诀都是「七八五十六」。'},
+  {q:'两个锐角拼在一起，一定是（　）', opts:['不一定','直角','钝角','锐角'], a:0, ex:'两个锐角拼起来<strong>不一定</strong>是什么角，要看各张开多大。'},
+  {q:'钟面上，时针在 9 和 10 之间，分针指向 6，是几时几分？', opts:['9 时 30 分','9 时 6 分','10 时 30 分','6 时 9 分'], a:0, ex:'分针指 6 是 30 分，时针过 9，所以是<strong>9 时 30 分</strong>。'},
+  {q:'小明从 1 楼走到 3 楼用了 4 分钟，照这样走到 5 楼共要几分钟？', opts:['8 分钟','10 分钟','6 分钟','20 分钟'], a:0, ex:'1楼到3楼走2层用4分钟，每层2分钟；1楼到5楼走4层，共 <strong>8 分钟</strong>。'},
+  {q:'5+5+5+5 改写成乘法算式是？', opts:['5×4','5+4','4+5+5','5×5'], a:0, ex:'4 个 5 相加 = <strong>5×4</strong> = 20。'},
+  {q:'用 0、2、5 组成的最大两位数是？', opts:['52','50','25','55'], a:0, ex:'十位选最大的 5，个位选 2，是 <strong>52</strong>（0 不能在十位）。'},
+  {q:'9×9 比 9×8 多多少？', opts:['多 9','多 1','多 8','一样多'], a:0, ex:'9×9=81，9×8=72，81-72 = <strong>9</strong>，正好多一个 9。'},
+  {q:'一支笔 8 元，买 4 支要多少元？', opts:['32 元','12 元','24 元','40 元'], a:0, ex:'8×4 = <strong>32 元</strong>。'},
+];
+
+// 知识点速记卡（考前快速过）
+const FLASH_CN = [
+  {front:'《登鹳雀楼》', back:'白日依山尽，黄河入海流。<br>欲穷千里目，更上一层楼。'},
+  {front:'《望庐山瀑布》', back:'日照香炉生紫烟，遥看瀑布挂前川。<br>飞流直下三千尺，疑是银河落九天。'},
+  {front:'《夜宿山寺》', back:'危楼高百尺，手可摘星辰。<br>不敢高声语，恐惊天上人。'},
+  {front:'《敕勒歌》', back:'敕勒川，阴山下。天似穹庐，笼盖四野。<br>天苍苍，野茫茫，风吹草低见牛羊。'},
+  {front:'多音字：长', back:'cháng（长江、长短）<br>zhǎng（长大、生长）'},
+  {front:'多音字：乐', back:'lè（快乐、欢乐）<br>yuè（音乐、乐曲）'},
+  {front:'多音字：觉', back:'jiào（睡觉、午觉）<br>jué（觉得、感觉）'},
+  {front:'易混字：睛/晴/清', back:'眼<strong>睛</strong>（目字旁）<br><strong>晴</strong>天（日字旁）<br><strong>清</strong>水（三点水）'},
+  {front:'易混字：己/已', back:'自<strong>己</strong>（开口）<br><strong>已</strong>经（半封口）'},
+  {front:'反义词配对', back:'寒冷—温暖　高兴—难过<br>仔细—马虎　黑暗—光明<br>保护—破坏　有名—无名'},
+  {front:'量词积累', back:'一只海鸥　一条帆船　一座石桥<br>一棵大树　一颗星星　一群鸭子'},
+  {front:'课文要点', back:'《坐井观天》：天无边无际<br>《曹冲称象》：用石头代替大象<br>《植物妈妈有办法》：蒲公英靠风传播'},
+];
+
+const FLASH_MATH = [
+  {front:'1 米 = ？厘米', back:'<strong>1 米 = 100 厘米</strong><br>1 米 ≈ 大人张开双臂'},
+  {front:'1 时 = ？分', back:'<strong>1 时 = 60 分</strong><br>1 分 = 60 秒<br>分针走一大格 = 5 分'},
+  {front:'进位加法口诀', back:'个位相加满 10，<br>向十位<strong>进 1</strong>。<br>例：48+27=75'},
+  {front:'退位减法口诀', back:'个位不够减，<br>向十位<strong>借 1 当 10</strong>。<br>例：72-38=34'},
+  {front:'乘法口诀 2-6', back:'二二得四　二三得六　二四得八<br>三三得九　三四十二　三五十五<br>四四十六　四五二十　四六二十四<br>五五二十五　五六三十　六六三十六'},
+  {front:'乘法口诀 7-9', back:'七七四十九　八八六十四　九九八十一<br>七八五十六　七九六十三<br>八九七十二　六九五十四'},
+  {front:'角的认识', back:'1 个顶点 + 2 条边<br>比直角小 = <strong>锐角</strong><br>比直角大 = <strong>钝角</strong><br>角大小和边长短<strong>无关</strong>'},
+  {front:'乘法意义', back:'5+5+5+5 = <strong>5×4</strong><br>几个相同加数相加<br>用乘法更简便'},
+  {front:'搭配问题', back:'3 件上衣 × 2 条裤子<br>= <strong>6 种</strong>搭配<br>用乘法算'},
+  {front:'组数问题', back:'用 1、2、3 组两位数<br>共 <strong>6 个</strong>：<br>12、13、21、23、31、32'},
+  {front:'读时间', back:'长针=分针，短针=时针<br>分针指 6 → 30 分<br>8 时 30 分 = 8 点半'},
+  {front:'易错提醒', back:'1米−30厘米 = <strong>70厘米</strong><br>（先统一单位！）<br>7×8 = 8×7 = 56'},
 ];
 
 // ===================== 植物 =====================
@@ -714,6 +889,7 @@ function renderMyGarden() {
 // ===================== 语文 =====================
 function renderChinese() {
   renderTopbar();
+  document.getElementById('cn-review-hub').innerHTML = renderReviewHub('cn');
   document.getElementById('chinese-units').innerHTML = CN_UNITS.map(u => {
     const words = CN_WORDS_FULL[u.id] || [];
     return `<div class="unit-card">
@@ -752,6 +928,7 @@ function renderChinese() {
 // ===================== 数学 =====================
 function renderMath() {
   renderTopbar();
+  document.getElementById('math-review-hub').innerHTML = renderReviewHub('math');
   document.getElementById('math-units').innerHTML = MATH_UNITS.map(u => `
     <div class="unit-card">
       <div class="unit-title">🔢 ${u.name}</div>
@@ -844,6 +1021,7 @@ function addWrongQuestion(subject, unitId, q) {
   list.unshift({
     key, ts: Date.now(),
     subject, unitId,
+    mode: quizState && quizState.mode ? quizState.mode : 'unit',
     question: q.question,
     options: q.options,
     answer: q.answer,
@@ -866,7 +1044,7 @@ function renderWrongbook() {
       <div class="wrong-a">✅ 正确答案：<strong style="color:var(--primary-d)">${w.answer}</strong></div>
       <div class="wrong-a" style="font-size:11px;color:var(--sub);">📝 ${w.explain||''}</div>
       <div class="wrong-meta">
-        <span class="wrong-tag ${w.subject}">${subj} · 第 ${w.unitId} 单元</span>
+        <span class="wrong-tag ${w.subject}">${subj} · ${w.mode==='final'?'期末模拟卷':w.mode==='tricky'?'易错题专项':'第 '+w.unitId+' 单元'}</span>
         <button class="wrong-redo" onclick="redoWrong('${w.subject}', ${w.unitId})">🔄 重答</button>
       </div>
     </div>`;
@@ -1174,7 +1352,8 @@ function startQuiz(subject, unitId) {
 function renderQuestion() {
   if (!quizState) return;
   const q = quizState.questions[quizState.idx];
-  document.getElementById('quiz-progress').textContent = `第 ${quizState.idx+1} / ${quizState.questions.length} 题`;
+  const modeTag = quizState.mode === 'final' ? '📝 期末模拟卷 · ' : quizState.mode === 'tricky' ? '⚡ 易错题 · ' : '';
+  document.getElementById('quiz-progress').textContent = modeTag + `第 ${quizState.idx+1} / ${quizState.questions.length} 题`;
   const dotsHtml = quizState.questions.map((_,i) => {
     let cls = 'quiz-dot';
     if (i < quizState.idx) cls += quizState.results && quizState.results[i] ? ' correct' : ' wrong';
@@ -1264,6 +1443,97 @@ function showQuizResult() {
 function closeQuiz() {
   document.getElementById('quiz-mask').classList.remove('show');
   quizState = null;
+}
+
+// ===================== 期末复习冲刺 =====================
+let flashState = null; // {cards, idx, flipped}
+
+// 渲染复习模式入口（语文/数学共用）
+function renderReviewHub(subject) {
+  const isCn = subject === 'cn';
+  const label = isCn ? '语文' : '数学';
+  return `<div class="review-hub">
+    <div class="review-hub-title">🔥 ${label}期末复习冲刺</div>
+    <div class="review-hub-sub">二年级上册 · 人教版 · 4 种复习方式任你选</div>
+    <div class="review-modes">
+      <div class="review-mode unit" onclick="switchNav('${isCn?'chinese':'math'}');document.getElementById('${isCn?'chinese':'math'}-units').scrollIntoView({behavior:'smooth'})">
+        <div class="rm-icon">📖</div><div class="rm-name">单元闯关</div><div class="rm-desc">8 单元逐个练</div>
+      </div>
+      <div class="review-mode flash" onclick="startFlash('${subject}')">
+        <div class="rm-icon">🃏</div><div class="rm-name">速记卡</div><div class="rm-desc">考前快速过</div>
+      </div>
+      <div class="review-mode final" onclick="startFinalExam('${subject}')">
+        <div class="rm-icon">📝</div><div class="rm-name">期末模拟卷</div><div class="rm-desc">10 题综合测</div>
+      </div>
+      <div class="review-mode tricky" onclick="startTricky('${subject}')">
+        <div class="rm-icon">⚡</div><div class="rm-name">易错题专项</div><div class="rm-desc">高频坑题专攻</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// 从题库随机抽 n 题
+function pickBankQuestions(bank, n) {
+  const pool = shuffleArr(bank);
+  return pool.slice(0, Math.min(n, pool.length)).map(item => ({
+    type:'final', question:item.q, hint:'选出正确答案',
+    options:item.opts, answer:item.opts[item.a], explain:item.ex
+  }));
+}
+
+// 期末模拟卷
+function startFinalExam(subject) {
+  const bank = subject === 'cn' ? FINAL_CN_BANK : FINAL_MATH_BANK;
+  const questions = pickBankQuestions(bank, 10);
+  if (!questions.length) { showModal('⚠️','题库为空','暂时无法生成试卷。','#FF8C42'); return; }
+  quizState = { subject, unitId:0, mode:'final', questions, idx:0, correct:0, answered:false, combo:0 };
+  renderQuestion();
+  document.getElementById('quiz-mask').classList.add('show');
+}
+
+// 易错题专项
+function startTricky(subject) {
+  const bank = subject === 'cn' ? TRICKY_CN_BANK : TRICKY_MATH_BANK;
+  const questions = pickBankQuestions(bank, 10);
+  if (!questions.length) { showModal('⚠️','题库为空','暂时无法生成练习。','#FF8C42'); return; }
+  quizState = { subject, unitId:0, mode:'tricky', questions, idx:0, correct:0, answered:false, combo:0 };
+  renderQuestion();
+  document.getElementById('quiz-mask').classList.add('show');
+}
+
+// 速记卡
+function startFlash(subject) {
+  const cards = subject === 'cn' ? FLASH_CN : FLASH_MATH;
+  flashState = { cards, idx:0, flipped:false, subject };
+  document.getElementById('flash-mask').classList.add('show');
+  renderFlashCard();
+}
+function renderFlashCard() {
+  if (!flashState) return;
+  const card = flashState.cards[flashState.idx];
+  const el = document.getElementById('flash-card');
+  el.classList.toggle('flipped', flashState.flipped);
+  document.getElementById('flash-front').innerHTML = card.front;
+  document.getElementById('flash-back').innerHTML = card.back;
+  document.getElementById('flash-progress').textContent = `第 ${flashState.idx+1} / ${flashState.cards.length} 张`;
+  document.getElementById('flash-prev').disabled = flashState.idx === 0;
+  document.getElementById('flash-next').disabled = flashState.idx === flashState.cards.length-1;
+}
+function flipFlash() { if (flashState) { flashState.flipped = !flashState.flipped; renderFlashCard(); } }
+function flashStep(delta) {
+  if (!flashState) return;
+  const ni = flashState.idx + delta;
+  if (ni < 0 || ni >= flashState.cards.length) return;
+  flashState.idx = ni; flashState.flipped = false; renderFlashCard();
+}
+function closeFlash() { document.getElementById('flash-mask').classList.remove('show'); flashState = null; }
+
+// 让 addWrongQuestion 兼容 mode（期末/易错用 mode 标记）
+function quizModeLabel() {
+  if (!quizState) return '';
+  if (quizState.mode === 'final') return '期末模拟卷';
+  if (quizState.mode === 'tricky') return '易错题专项';
+  return '第 ' + quizState.unitId + ' 单元';
 }
 
 // ===================== 连击特效 =====================
